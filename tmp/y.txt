@@ -1,0 +1,266 @@
+/* ---------- 승품 심사 추가: 새 디자인 · 수련생 명단 · 삭제 · 전원 합격 ---------- */
+ const YIMG={},YIMGSRC={tgt:'tgt-bg.jpg',pa:'pass-a.jpg',pb:'pass-b.jpg'};let YK=[],ykQ='',ykG='',ykOpen=null;
+ function yImgLoad(){Object.keys(YIMGSRC).forEach(k=>{if(YIMG[k])return;const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(yCur)yDet();};im.src='https:'+'/'+'/movements0815-sudo.github.io/yongmoo/img/'+YIMGSRC[k];YIMG[k]=im;});}
+ function yOk(k){const im=YIMG[k];return im&&im.complete&&im.naturalWidth>0;}
+ /* 올려 주신 디자인 위쪽·아래쪽을 그대로 쓰고, 가운데 이름 칸만 길이에 맞게 늘림 */
+ function yTpl(im,cfg,e,o){
+   const W=1080,s=W/im.naturalWidth,F='"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+   const groups=YG.map(g=>[g,o[g]||[]]).filter(x=>x[1].length);
+   const m=document.createElement('canvas').getContext('2d');m.font='700 42px '+F;
+   const maxW=cfg.green?760:700;
+   const lines=groups.map(x=>{const out=[];let cur='';x[1].forEach(n=>{const t=cur?cur+'   '+n:n;if(m.measureText(t).width>maxW&&cur){out.push(cur);cur=n;}else cur=t;});if(cur)out.push(cur);return out;});
+   const rowH=lines.map(l=>Math.max(1,l.length)*60+(cfg.green?44:48));
+   const topH=Math.round(cfg.top*s),botH=Math.round((im.naturalHeight-cfg.bot)*s),gap=cfg.green?16:0;
+   const listH=74+rowH.reduce((a,b)=>a+b+gap,0)+26;
+   const H=topH+listH+botH,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+   g.fillStyle=cfg.bg;g.fillRect(0,0,W,H);
+   g.drawImage(im,0,0,im.naturalWidth,cfg.top,0,0,W,topH);
+   g.drawImage(im,0,cfg.bot,im.naturalWidth,im.naturalHeight-cfg.bot,0,topH+listH,W,botH);
+   const tx=(t,x,y,size,col,wt,al)=>{g.font=(wt||'400')+' '+size+'px '+F;g.fillStyle=col;g.textAlign=al||'center';g.fillText(t,x,y);};
+   const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+   tx(xD(e.date)+(e.no?'  ·  제'+e.no+'차':''),W/2,topH+46,32,cfg.green?'#3d6b3a':'#5f6672','800');
+   let y=topH+74;
+   if(!cfg.green){g.fillStyle='#e6d9d7';g.fillRect(86,y,W-172,2);}
+   groups.forEach((x,i)=>{
+     const hh=rowH[i],cy=y+(cfg.green?gap/2:0)+hh/2,ls=lines[i].length?lines[i]:[''],t0=cy-((ls.length-1)*60)/2+15;
+     if(cfg.green){
+       const top=y+gap/2;g.fillStyle='#ffffff';rr(30,top,W-60,hh,26);g.fill();g.fillStyle='#cedeb8';rr(30,top,142,hh,26);g.fill();g.fillRect(140,top,32,hh);
+       tx(x[0],101,cy+14,38,'#2f5b2c','900');ls.forEach((l,j)=>tx(l,(172+W-30)/2,t0+j*60,42,'#1f3a1d','800'));y+=hh+gap;
+     }else{
+       tx(x[0],140,cy+14,40,'#16264a','900');g.fillStyle='#d22d2d';g.beginPath();g.arc(196,cy-14,6,0,7);g.fill();
+       ls.forEach((l,j)=>tx(l,250,t0+j*60,42,'#16264a','700','left'));y+=hh;g.fillStyle='#e6d9d7';g.fillRect(86,y,W-172,2);
+     }
+   });
+   return c.toDataURL('image/png');
+ }
+ function yTgtImg(e,o){return yOk('tgt')?yTpl(YIMG.tgt,{top:830,bot:1105,bg:'#f9f2f0'},e,o):xTgtMake(yRec(e,o));}
+ function yPassImg(e,po){const st=e.passStyle||'a';if(st==='a'&&yOk('pa'))return yTpl(YIMG.pa,{top:830,bot:1105,bg:'#faf3f0'},e,po);if(st==='b'&&yOk('pb'))return yTpl(YIMG.pb,{top:760,bot:1148,bg:'#eef2e1',green:true},e,po);return xPassMake(yRec(e,po));}
+ /* 국기원 수련생 명단 */
+ function yKidsHtml(){
+   const GS=['1품','2품','3품','4품','단','무단'],q=yNN(ykQ);
+   const isG=(k,g)=>g==='단'?/단$/.test(k.grade||'')&&k.grade!=='무단':(k.grade||'')===g;
+   const L=YK.filter(k=>(!ykG||isG(k,ykG))&&(!q||yNN(k.name).indexOf(q)>=0||String(k.tid||'').toLowerCase().indexOf(q.toLowerCase())>=0)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+   let h='<div class="xchips" style="margin:0 0 8px"><button type="button" data-ykg=""'+(!ykG?' class="on"':'')+'>전체 '+YK.length+'</button>'+GS.map(g=>{const n=YK.filter(k=>isG(k,g)).length;return n?'<button type="button" data-ykg="'+g+'"'+(ykG===g?' class="on"':'')+'>'+g+' '+n+'</button>':'';}).join('')+'</div>';
+   h+='<input id="yKq" class="yq" type="search" placeholder="이름 또는 티콘 아이디" value="'+xEsc(ykQ)+'" autocomplete="off"><div id="yKl">';
+   h+=L.slice(0,200).map(k=>'<details class="yk" data-kid="'+xEsc(k.id)+'"'+(ykOpen===k.id?' open':'')+'><summary><b>'+xEsc(k.name)+'</b><em class="xbd">'+xEsc(k.grade||'품 미정')+'</em><small>'+(k.last?'최종 '+xEsc(String(k.last).split('-').join('.')):'')+(k.tid?' · '+xEsc(k.tid):'')+'</small></summary><div class="xf ykf">'+
+     [['birth','생년월일','date'],['sex','성별','text'],['grade','품/단','text'],['no','품단번호','text'],['last','최종 심사일','date'],['tid','티콘 아이디','text'],['memo','메모','text']].map(f=>'<label>'+f[1]+'</label><input data-ykf="'+f[0]+'" type="'+f[2]+'" value="'+xEsc(k[f[0]]||'')+'" autocomplete="off">').join('')+'</div><div class="msgok" data-ykm="1"></div></details>').join('')||'<p class="jp">찾는 이름이 없어요.</p>';
+   return h+'</div><div class="act" style="margin-top:8px"><button type="button" data-ya="kidnew">＋ 명단에 아이 추가</button></div>';
+ }
+ function yKidsDraw(){const b=el('yKids');if(b)b.innerHTML=yKidsHtml();}
+
+/* ---------- 승품 심사 (심사별 6단계: 일정 → 대상자 → 특강 → 신청 → 당일 → 결과) ---------- */
+ const YG=['1품','2품','3품','4품','단'],YNL=String.fromCharCode(10),YURL='https:'+'/'+'/movements0815-sudo.github.io/yongmoo/exam/';
+ const YSTEPS=[['1','① 일정'],['2','② 대상자'],['3','③ 특강'],['4','④ 신청'],['5','⑤ 당일'],['6','⑥ 결과']];
+ let YL=[],YA=[],YR=[],yLoaded=false,yCur=null,yStep='1',yPick=null,yAct=null,yOpen=null,yQ='',yT=null,yImgs={},yNew=false;
+ function yToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+ function yDday(s){const a=new Date(s+'T00:00'),b=new Date(yToday()+'T00:00'),n=Math.round((a-b)/864e5);return isNaN(n)?'':n===0?'오늘':n>0?'D-'+n:(-n)+'일 지남';}
+ function yNN(s){return String(s||'').split(' ').join('');}
+ function yE(){return YL.find(e=>e.id===yCur)||null;}
+ function yFix(e){e.g=e.g||{};YG.forEach(g=>{if(!Array.isArray(e.g[g]))e.g[g]=[];});if(!Array.isArray(e.post))e.post=[];if(!e.res||typeof e.res!=='object')e.res={};
+   const old=e.g['미합격·연기'];if(Array.isArray(old)&&old.length){old.forEach(n=>{if(!e.post.some(p=>p.n===n))e.post.push({n:n,g:'',to:''});});}delete e.g['미합격·연기'];return e;}
+ function yPosted(e,n){return e.post.some(p=>yNN(p.n)===yNN(n));}
+ function yActive(e){const o={};YG.forEach(g=>{o[g]=e.g[g].filter(n=>!yPosted(e,n));});return o;}
+ function yCount(o){return YG.reduce((a,g)=>a+o[g].length,0);}
+ function yApps(e){return YA.filter(a=>(a.round||'')===e.date);}
+ function yAppOf(e,n){return yApps(e).find(a=>yNN(a.name)===yNN(n));}
+ function yDef(){const v={};XS.forEach(s=>s.f.forEach(f=>{v[f[0]]=f[3];}));return v;}
+ function yV(e){const v=yDef();Object.keys(e).forEach(k=>{if(e[k]!==''&&e[k]!=null&&typeof e[k]!=='object')v[k]=e[k];});v.exDate=e.date;v.appLink=YURL+'?d='+e.date;return v;}
+ function yMsg(k,e){return XS.find(s=>s.k===k).m(yV(e)).join(YNL);}
+ function yTitle(e){return xD(e.date)+' 국기원 심사';}
+ function ySave(){XL=YL;clearTimeout(yT);const st=el('ySt');if(st)st.textContent='저장 대기…';yT=setTimeout(()=>{run('hubExamLogSave',TOK,YL).then(()=>{const s=el('ySt');if(s)s.textContent='저장됨';}).catch(err=>{const s=el('ySt');if(s)s.textContent=emsg(err);});},700);}
+ /* 칸 하나 그리기 */
+ function yField(e,k,label,type,opts){
+   const val=e[k]!=null&&e[k]!==''?e[k]:(yDef()[k]||'');let h='<label>'+label+'</label>';
+   if(type==='time'||type==='time0'){let o=type==='time0'?'<option value=""'+(val?'':' selected')+'>미정 (추후 안내)</option>':'';for(let m=6*60;m<=21*60;m+=5){const t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');o+='<option value="'+t+'"'+(t===val?' selected':'')+'>'+xT(t)+'</option>';}h+='<select data-yk="'+k+'">'+o+'</select>';}
+   else if(type==='no'){let o='<option value="">차수 없음</option>';for(let i=1;i<=80;i++)o+='<option value="'+i+'"'+(String(val)===String(i)?' selected':'')+'>제'+i+'차</option>';h+='<select data-yk="'+k+'">'+o+'</select>';}
+   else if(type==='sel'){h+='<select data-yk="'+k+'">'+opts.concat(opts.indexOf(val)<0&&val?[val]:[]).map(o=>'<option'+(o===val?' selected':'')+'>'+xEsc(o)+'</option>').join('')+'</select>';}
+   else h+='<input data-yk="'+k+'" type="'+type+'" value="'+xEsc(val)+'"'+(type==='text'?' autocomplete="off"':'')+'>';
+   return h;
+ }
+ function yMsgBox(key,title,text){return '<div class="ymb"><div class="xlab">'+title+'</div><pre class="xpv">'+xEsc(text)+'</pre><div class="act"><button type="button" class="pri" data-ycp="'+key+'">문자 복사</button></div><div class="msgok" id="ym_'+key+'"></div><textarea class="cp" hidden readonly id="yt_'+key+'" rows="8">'+xEsc(text)+'</textarea></div>';}
+ function yImgBox(key,url,name){yImgs[key]=[url,name];return '<img class="ximg" src="'+url+'" alt="'+xEsc(name)+'"><div class="act"><button type="button" class="pri" data-ydl="'+key+'">⬇ 내려받기</button><button type="button" data-ysh="'+key+'">공유하기</button></div><div class="msgok" id="yi_'+key+'"></div>';}
+ function yRec(e,o){const g={};YG.forEach(k=>{g[k]=o[k]||[];});return {id:e.id,date:e.date,no:e.no,g:g};}
+ /* ---- 목록 화면 ---- */
+ function yList(){
+   const box=el('yEx'),today=yToday();let h='';
+   h+='<div class="act" style="margin-bottom:12px"><button type="button" class="pri" data-ya="new">＋ 새 심사 일정</button></div>';
+   if(yNew){h+='<div class="box"><div class="jin"><b class="jt">새 심사 일정</b><div class="xf"><label>심사일</label><input type="date" id="yNd"><label>차수</label><select id="yNo"><option value="">차수 없음</option>';for(let i=1;i<=80;i++)h+='<option value="'+i+'">제'+i+'차</option>';h+='</select></div><div class="act"><button type="button" class="pri" data-ya="make">만들기</button><button type="button" data-ya="cancel">취소</button></div><div class="msgok" id="yNm"></div></div></div>';}
+   const up=YL.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)),past=YL.filter(e=>e.date<today).sort((a,b)=>b.date.localeCompare(a.date));
+   h+='<div class="xyr"><b>다가오는 심사</b><span>'+up.length+'개</span></div>';
+   if(!up.length)h+='<p class="jp">아직 없어요. [＋ 새 심사 일정]으로 만들어 주세요.</p>';
+   up.forEach(e=>{const o=yActive(e),n=yCount(o),ap=yApps(e).length;h+='<div class="ycw"><button type="button" class="ycard" data-yo="'+xEsc(e.id)+'"><b>'+xEsc(xD(e.date))+'<em>'+yDday(e.date)+'</em></b><span>'+(e.no?'제'+xEsc(e.no)+'차 · ':'')+'대상자 '+n+'명 · 신청 '+ap+'명'+(e.post.length?' · 연기 '+e.post.length+'명':'')+'</span></button><button type="button" class="ydel" data-ydel="'+xEsc(e.id)+'">삭제</button></div>';});
+   const yrs=[...new Set(past.map(e=>e.date.slice(0,4)))];
+   if(past.length)h+='<div class="xyr"><b>지난 심사</b><span>'+past.length+'번</span></div>';
+   yrs.forEach((y,i)=>{const L=past.filter(e=>e.date.slice(0,4)===y);h+='<details class="box yyr"'+(i===0?' open':'')+'><summary>'+y+'년 · '+L.length+'번<span class="r"></span></summary><div class="jin" style="padding-top:4px">'+L.map(e=>{const pass=Object.keys(e.res).filter(k=>e.res[k]==='pass').length;return '<div class="ycw"><button type="button" class="yrow" data-yo="'+xEsc(e.id)+'"><b>'+xEsc(xD(e.date))+'</b><span>'+(e.no?'제'+xEsc(e.no)+'차 · ':'')+(pass?'합격 '+pass+'명':'대상자 '+yCount(yActive(e))+'명')+'</span></button><button type="button" class="ydel sm" data-ydel="'+xEsc(e.id)+'">삭제</button></div>';}).join('')+'</div></details>';});
+   h+='<div class="xyr"><b>🔎 이름으로 찾기</b><span>명단 · 신청서 · 심사 기록</span></div><input id="yQ" class="yq" type="search" placeholder="아이 이름" value="'+xEsc(yQ)+'" autocomplete="off"><div id="yQr"></div>';
+   h+='<details class="box" id="yKbox"'+(ykOpen!==null||ykQ||ykG?' open':'')+'><summary>👥 국기원 수련생 명단 · '+YK.length+'명<span class="r"></span></summary><div class="jin" id="yKids">'+yKidsHtml()+'</div></details>';
+   h+='<details class="box" style="margin-top:14px"><summary>⚙ 심사비 · 진행표 사진<span class="r"></span></summary><div class="jin">'+xFeeBox().replace('<details class="xfee">','<div class="xfee">').replace('</details>','</div>').replace('<summary>💰 심사비 바꾸기</summary>','<b>💰 심사비</b>')+'</div></details>';
+   box.innerHTML=h;yFind();
+ }
+ function yFind(){
+   const b=el('yQr');if(!b)return;const q=yNN(yQ);if(q.length<1){b.innerHTML='';return;}
+   const apps=YA.filter(a=>yNN(a.name).indexOf(q)>=0).sort((a,b)=>String(b.round).localeCompare(String(a.round)));
+   const ex=YL.filter(e=>YG.some(g=>e.g[g].some(n=>yNN(n).indexOf(q)>=0))||e.post.some(p=>yNN(p.n).indexOf(q)>=0));
+   let h=YK.filter(k=>yNN(k.name).indexOf(q)>=0).slice(0,20).map(k=>'<div class="ykr"><b>'+xEsc(k.name)+'</b><span>'+xEsc(k.grade||'품 미정')+(k.no?' · '+xEsc(k.no):'')+(k.last?' · 최종 '+xEsc(String(k.last).split('-').join('.')):'')+(k.tid?' · '+xEsc(k.tid):'')+(k.birth?' · '+xEsc(String(k.birth).slice(2).split('-').join('.'))+'생':'')+'</span></div>').join('');
+   ex.sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{YG.forEach(g=>e.g[g].filter(n=>yNN(n).indexOf(q)>=0).forEach(n=>{const st=yPosted(e,n)?'연기':e.res[n]==='pass'?'합격':e.res[n]==='fail'?'불합격':'대상자';h+='<button type="button" class="yrow" data-yo="'+xEsc(e.id)+'"><b>'+xEsc(n)+' · '+g+'</b><span>'+xEsc(xD(e.date))+' 심사 · '+st+'</span></button>';}));});
+   h+=apps.slice(0,60).map(a=>yAppCard(a,true)).join('');
+   b.innerHTML=h||'<p class="jp">찾는 이름이 없어요.</p>';
+ }
+ function yRL(r){if(!r)return '심사일 없음';if(r.length===7){const p=r.split('-');return p[0]+'년 '+Number(p[1])+'월 심사';}return xD(r)+' 심사';}
+ function yAppCard(a,withRound){
+   const row=(k,v,cp)=>'<div class="xar"><b>'+k+'</b><span>'+v+'</span>'+(cp?'<button type="button" data-yc2="'+xEsc(cp)+'">복사</button>':'')+'</div>';
+   return '<details class="box xs ya" data-aid="'+xEsc(a.id)+'"'+(yOpen===a.id?' open':'')+'><summary><span>'+xEsc(a.name)+' <em class="xbd">'+xEsc(a.grade||'품 미정')+'</em>'+(a.done?' <em class="xbd ok">접수 완료</em>':'')+'<small class="xsub">'+(withRound?xEsc(yRL(a.round))+' · ':'')+xEsc(a.tel||'')+(a.at?' · '+xEsc(String(a.at).slice(0,10)):'')+'</small></span><span class="r"></span></summary><div class="jin">'+
+     row('영문',xEsc(a.en),a.en)+'<div class="xar"><b>주민번호</b><span class="xrrn">'+xEsc(a.rrnMask||'')+'</span><button type="button" data-yrrn="1">보기</button></div>'+row('연락처',xEsc(a.tel),a.tel)+row('주소',xEsc(a.addr)+(a.zip?' ('+xEsc(a.zip)+')':''),a.addr)+row('이메일',xEsc(a.email),a.email)+row('티콘',xEsc(a.tcon||'')+(a.tid?' · '+xEsc(a.tid):''),a.tid||'')+
+     '<div class="xrow"><input data-yaf="tid" placeholder="티콘 아이디" value="'+xEsc(a.tid||'')+'" autocomplete="off"><input data-yaf="tpw" placeholder="비밀번호 (도장 가입 시)" value="'+xEsc(a.tpw||'')+'" autocomplete="off"></div>'+
+     '<div class="xrow"><input data-yaf="memo" placeholder="메모" value="'+xEsc(a.memo||'')+'"></div>'+
+     '<div class="act" style="margin-top:10px"><button type="button" class="'+(a.done?'':'pri')+'" data-ydone="1">'+(a.done?'접수 완료 취소':'✓ 접수 완료')+'</button><button type="button" data-yadel="1">지우기</button></div><div class="msgok" data-yam="1"></div></div></details>';
+ }
+ /* ---- 심사 하나 (6단계) ---- */
+ function yDet(){
+   const e=yE();if(!e){yCur=null;yList();return;}
+   const o=yActive(e);let h='<div class="yhd"><button type="button" data-ya="back">← 심사 목록</button><span class="xst" id="ySt"></span></div>';
+   h+='<div class="ytt"><b>'+xEsc(yTitle(e))+'</b><span>'+(e.no?'제'+xEsc(e.no)+'차 · ':'')+yDday(e.date)+' · 대상자 '+yCount(o)+'명</span></div>';
+   h+='<div class="ysteps">'+YSTEPS.map(s=>'<button type="button" data-ys="'+s[0]+'"'+(yStep===s[0]?' class="on"':'')+'>'+s[1]+'</button>').join('')+'</div>';
+   h+='<div class="box"><div class="jin">'+yPanel(e,o)+'</div></div>';
+   const nx=YSTEPS.findIndex(s=>s[0]===yStep);
+   h+='<div class="act" style="justify-content:space-between">'+(nx>0?'<button type="button" data-ys="'+YSTEPS[nx-1][0]+'">← '+YSTEPS[nx-1][1]+'</button>':'<span></span>')+(nx<5?'<button type="button" class="pri" data-ys="'+YSTEPS[nx+1][0]+'">'+YSTEPS[nx+1][1]+' →</button>':'')+'</div>';
+   el('yEx').innerHTML=h;
+   if(yPick)yRes();
+ }
+ function yGroups(e,o,mode){
+   let h='';
+   YG.forEach(g=>{
+     const L=o[g];
+     h+='<div class="xgrp"><div class="xgh"><b>'+g+'</b><span>'+L.length+'명</span>'+(mode==='pick'?'<button type="button" data-yg="'+g+'">＋ 고르기</button>':'')+'</div><div class="xchips">'+L.map(n=>'<button type="button" class="on" data-yn="'+xEsc(n)+'" data-ygg="'+g+'">'+xEsc(n)+'</button>').join('')+'</div>';
+     if(yAct&&yAct.g===g&&L.indexOf(yAct.n)>=0){
+       const later=YL.filter(x=>x.date>e.date).sort((a,b)=>a.date.localeCompare(b.date));
+       h+='<div class="yact"><b>'+xEsc(yAct.n)+' ('+g+')</b><div class="yarow"><select id="yTo">'+later.map(x=>'<option value="'+xEsc(x.id)+'">'+xEsc(xD(x.date))+' 심사로</option>').join('')+'<option value="">다음 심사 (아직 미정)</option></select><button type="button" class="pri" data-ya="post">연기하기</button></div><div class="act"><button type="button" data-ya="rm">대상자에서 빼기</button><button type="button" data-ya="close">닫기</button></div></div>';
+     }
+     if(mode==='pick'&&yPick===g)h+='<div class="xpick"><input id="yPq" type="search" placeholder="이름 검색" autocomplete="off"><div class="xchips" id="yPr"></div><div class="xrow"><input id="yPn" placeholder="명단에 없는 아이 이름" autocomplete="off"><button type="button" data-ya="addn">넣기</button></div><button type="button" class="xdone" data-yg="">다 골랐어요</button></div>';
+     h+='</div>';
+   });
+   if(e.post.length)h+='<div class="xgrp"><div class="xgh"><b>⏭ 연기한 친구</b><span>'+e.post.length+'명</span></div>'+e.post.map((p,i)=>{const t=YL.find(x=>x.id===p.to);return '<div class="yprow"><span>'+xEsc(p.n)+(p.g?' · '+p.g:'')+' → '+(t?xEsc(xD(t.date))+' 심사':'다음 심사 (미정)')+'</span><button type="button" data-yun="'+i+'">되돌리기</button></div>';}).join('')+'</div>';
+   return h;
+ }
+ function yRes(){
+   const b=el('yPr');if(!b)return;const e=yE(),q=yNN(el('yPq')?el('yPq').value:'');
+   const taken=n=>YG.some(k=>e.g[k].indexOf(n)>=0);
+   const L=YR.filter(r=>!q||yNN(r.n).indexOf(q)>=0);
+   b.innerHTML=L.slice(0,90).map(r=>'<button type="button" data-yad="'+xEsc(r.n)+'"'+(taken(r.n)?' class="dim"':'')+'>'+xEsc(r.n)+(r.r?'<small>'+xEsc(r.r)+'</small>':'')+'</button>').join('')||'<p class="jp" style="margin:4px 0">찾는 이름이 없어요.</p>';
+ }
+ function yPanel(e,o){
+   const n=yCount(o);
+   if(yStep==='1'){
+     return '<p class="jp">협회 일정을 보고 날짜와 시간을 골라 주세요. 바뀌면 여기서 고치면 다 같이 바뀌어요.</p><div class="xf">'+yField(e,'date','심사일','date')+yField(e,'no','차수','no')+yField(e,'appDue','접수 마감','date')+yField(e,'lecExT','심사 시간','time0')+yField(e,'preMeet','도장 모이는 시간','time')+yField(e,'preStart','마포 심사 시작','time')+yField(e,'preEnd','끝나는 시간','time')+yField(e,'prePlace','장소','text')+yField(e,'preWear','복장','text')+'</div><div class="act" style="margin-top:8px"><button type="button" data-ya="delx">이 심사 지우기</button></div>';
+   }
+   if(yStep==='2'){
+     return '<p class="jp">이번 심사에 나갈 아이를 품별로 골라 주세요. 이름을 누르면 <b>다음 심사로 연기</b>하거나 뺄 수 있어요.</p>'+yGroups(e,o,'pick');
+   }
+   if(yStep==='3'){
+     let h='<div class="xf">'+yField(e,'lecDate','특강 날짜','date')+yField(e,'lecT1','시작','time')+yField(e,'lecT2','끝','time')+yField(e,'lecPlace','장소','text')+yField(e,'lecWear','복장','sel',['편안한 복장','도복, 띠 (심사 복장 점검)'])+'</div>';
+     h+=yMsgBox('lec','특강 문자 (대상자 '+n+'명에게)',yMsg('lec',e));
+     h+='<div class="xn"><b>🧾 심사 대상자 이미지</b>'+(n?yImgBox('tgt',yTgtImg(e,o),'심사 대상자 '+e.date+'.png'):'<p class="jp" style="margin:6px 0 0">② 대상자를 먼저 골라 주세요.</p>')+'</div>';
+     h+='<div class="xlab" style="margin-top:12px">특강해 보고 힘들 것 같은 친구는 이름을 눌러 다음 심사로 연기해 주세요</div>'+yGroups(e,o,'view');
+     return h;
+   }
+   if(yStep==='4'){
+     const apps=yApps(e),done=YG.reduce((a,g)=>a+o[g].filter(x=>yAppOf(e,x)).length,0);
+     let h='<p class="jp">연기한 친구는 빠지고, 남은 <b>'+n+'명</b>에게 신청서를 보내요.</p>';
+     h+='<details class="ysend"'+(apps.length?'':' open')+'><summary>📨 신청서 보내기 (문자 · 안내문 이미지)</summary>';
+     h+=yMsgBox('app','신청서 문자 (이 심사 전용 링크)',yMsg('app',e));
+     h+='<div class="xn"><b>📄 심사 안내문 이미지</b>'+yImgBox('note',yWithV({exDate:e.date,appDue:e.appDue||''},xNoteMake),'국기원 심사 안내문.png')+'</div></details>';
+     h+='<div class="xyr"><b>신청 현황</b><span>'+done+' / '+n+'명 신청</span></div>';
+     YG.forEach(g=>{if(!o[g].length)return;h+='<div class="ygt">'+g+'</div>';o[g].forEach(x=>{const a=yAppOf(e,x);h+=a?yAppCard(a,false):'<div class="yno">'+xEsc(x)+' <em class="xbd" style="background:#f1f2f4;color:#888">아직 안 냄</em></div>';});});
+     const extra=apps.filter(a=>!YG.some(g=>o[g].some(x=>yNN(x)===yNN(a.name))));
+     if(extra.length){h+='<div class="ygt">대상자 명단에 없는 신청서</div>'+extra.map(a=>yAppCard(a,false)).join('');}
+     h+='<div class="act" style="margin-top:12px"><button type="button" class="pri" data-ya="roster">📋 연명부 만들기</button><button type="button" data-ya="sheet">구글 시트로</button><button type="button" data-ya="link">신청서 링크 복사</button></div><div class="msgok" id="yAm"></div>';
+     return h;
+   }
+   if(yStep==='5'){
+     let h='<p class="jp">시간은 ① 일정에서 고쳐요. 협회 진행표가 나오면 사진을 올려 같이 보내 주세요.</p>';
+     h+=yMsgBox('pre','심사 전 안내 문자',yMsg('pre',e));
+     h+='<div class="xn"><b>🗓 협회 진행표 (사진)</b><div class="act" style="margin:6px 0 8px"><label class="xup">🖼 갤러리에서 찾기<input type="file" accept="image/*" class="yImgIn" hidden></label><label class="xup">📷 사진 찍기<input type="file" accept="image/*" capture="environment" class="yImgIn" hidden></label></div><div id="yImgB">'+(xImg?yImgBox('img',xImg,'심사 진행표.jpg'):'<p class="jp" style="margin:6px 0 0">아직 올린 진행표가 없어요.</p>')+'</div></div>';
+     return h;
+   }
+   /* 6 결과 */
+   const pass=[],fail=[];YG.forEach(g=>o[g].forEach(x=>{if(e.res[x]==='pass')pass.push(x);else if(e.res[x]==='fail')fail.push(x);}));
+   let h='<p class="jp">심사 결과를 확인하고 아이마다 <b>합격</b>을 눌러 주세요. 합격 문자와 이미지는 합격한 아이만 들어가요.</p>';
+   h+='<div class="xyr"><b>결과</b><span>합격 '+pass.length+' · 불합격 '+fail.length+' · 확인 전 '+(n-pass.length-fail.length)+'</span></div>';
+   h+='<div class="act" style="margin:0 0 6px"><button type="button" class="pri" data-ya="allpass">🎉 전원 합격</button>'+(pass.length||fail.length?'<button type="button" data-ya="allclear">결과 모두 지우기</button>':'')+'</div>';
+   YG.forEach(g=>{if(!o[g].length)return;h+='<div class="ygt">'+g+'</div>';o[g].forEach(x=>{const r=e.res[x]||'';h+='<div class="yrs"><span>'+xEsc(x)+'</span><button type="button" data-yrp="'+xEsc(x)+'" class="'+(r==='pass'?'on':'')+'">합격</button><button type="button" data-yrf="'+xEsc(x)+'" class="'+(r==='fail'?'onf':'')+'">불합격</button></div>';});});
+   h+=yMsgBox('post','심사 끝 감사 문자 (심사 당일)',yMsg('post',e));
+   if(pass.length){const po={};YG.forEach(g=>{po[g]=o[g].filter(x=>e.res[x]==='pass');});h+=yMsgBox('pass','합격 축하 문자',yMsg('pass',e));const st=e.passStyle||'a';h+='<div class="xn"><b>🎉 합격 축하 이미지</b><div class="xchips" style="margin:6px 0 10px">'+[['a','태극 · 국기원'],['b','아이들'],['c','국기원 월계관']].map(x=>'<button type="button" data-yps="'+x[0]+'"'+(st===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>'+yImgBox('pass',yPassImg(e,po),'합격 축하 '+e.date+'.png')+'</div>';}
+   else h+='<p class="jp" style="margin-top:12px">합격을 누르면 합격 축하 문자와 이미지가 여기 나와요.</p>';
+   return h;
+ }
+ function yWithV(v,fn){const s=XV;XV=Object.assign({},s,v);try{return fn();}finally{XV=s;}}
+ function yDraw(){if(yCur)yDet();else yList();}
+ function yLoad(force){if((yLoaded&&!force)||!TOK)return;yLoaded=true;el('yEx').innerHTML='<p class="jp">불러오는 중…</p>';
+   Promise.all([run('hubExamLog',TOK),run('hubExamApps',TOK).catch(()=>[]),run('hubExamGet',TOK).catch(()=>({}))]).then(r=>{
+     YL=(Array.isArray(r[0])?r[0]:[]).map(yFix);YA=Array.isArray(r[1])?r[1]:[];const xv=r[2]||{};
+     /* 예전 문자 탭에 넣어 둔 값은 그 심사일 기록으로 옮김 */
+     const t=xv.exDate&&YL.find(e=>e.date===xv.exDate);let moved=false;
+     if(t){['appDue','lecDate','lecT1','lecT2','lecPlace','lecWear','lecExT','preMeet','prePlace','preStart','preEnd','preWear'].forEach(k=>{if((t[k]==null||t[k]==='')&&xv[k]){t[k]=xv[k];moved=true;}});}
+     if(moved)ySave();XL=YL;yDraw();
+   }).catch(e=>{yLoaded=false;el('yEx').innerHTML='<p class="jp">'+xEsc(emsg(e))+'</p>';});
+   run('hubRoster',TOK).then(l=>{YR=l||[];if(yPick)yRes();}).catch(()=>{});
+   run('hubExamKids',TOK).then(l=>{YK=Array.isArray(l)?l:[];if(!yCur)yList();}).catch(()=>{});
+   yImgLoad();
+ }
+ async function yCopyText(t,msgEl,ta){let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}if(!ok&&ta){ta.hidden=false;ta.focus();ta.select();try{ok=document.execCommand('copy');}catch(e){}}if(msgEl)msgEl.textContent=ok?'복사했어요. 문자·카카오톡에 붙여 넣어 보내 주세요.':'아래 글을 길게 눌러 직접 복사해 주세요.';}
+ el('yEx').addEventListener('input',e=>{
+   const t=e.target;
+   if(t.id==='yQ'){yQ=t.value;yFind();return;}
+   if(t.id==='yPq'){yRes();return;}
+   if(t.id==='yKq'){ykQ=t.value;const p=t.selectionStart;yKidsDraw();const q=el('yKq');q.focus();try{q.setSelectionRange(p,p);}catch(err){}return;}
+   if(t.dataset.yk){const x=yE();if(!x)return;x[t.dataset.yk]=t.value;ySave();if(t.dataset.yk==='date'){YL.sort((a,b)=>String(a.date).localeCompare(String(b.date)));}return;}
+   if(t.dataset.xk){XV[t.dataset.xk]=t.value;run('hubExamSave',TOK,XV).catch(()=>{});return;}
+ });
+ el('yEx').addEventListener('change',e=>{
+   const t=e.target;
+   if(t.dataset.yk){yDet();return;}
+   if(t.dataset.yaf){const d=t.closest('[data-aid]'),id=d.dataset.aid,a=YA.find(x=>x.id===id),p={};p[t.dataset.yaf]=t.value;run('hubExamAppSet',TOK,id,p).then(()=>{if(a)a[t.dataset.yaf]=t.value;d.querySelector('[data-yam]').textContent='저장됨';}).catch(err=>{d.querySelector('[data-yam]').textContent=emsg(err);});return;}
+   if(t.dataset.ykf){const d=t.closest('[data-kid]'),id=d.dataset.kid,k=YK.find(x=>x.id===id),p={};p[t.dataset.ykf]=t.value;run('hubExamKidSet',TOK,id,p).then(r=>{if(k)Object.assign(k,r);else YK.push(r);d.querySelector('[data-ykm]').textContent='저장됨';}).catch(err=>{d.querySelector('[data-ykm]').textContent=emsg(err);});return;}
+   if(t.classList&&t.classList.contains('yImgIn')&&t.files[0]){const fr=new FileReader();el('yImgB').innerHTML='<p class="jp">사진 올리는 중…</p>';fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',0.88);run('hubExamImgSave',TOK,u).then(()=>{xImg=u;yDet();}).catch(err=>{el('yImgB').innerHTML='<p class="jp">'+xEsc(emsg(err))+'</p>';});};im.src=fr.result;};fr.readAsDataURL(t.files[0]);t.value='';}
+ });
+ el('yEx').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.kid){if(d.open)ykOpen=d.dataset.kid;else if(ykOpen===d.dataset.kid)ykOpen=null;return;}if(d.dataset&&d.dataset.aid){if(d.open)yOpen=d.dataset.aid;else if(yOpen===d.dataset.aid)yOpen=null;}},true);
+ el('yEx').addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b)return;const x=yE(),a=b.dataset.ya;
+   if(b.dataset.yo){yCur=b.dataset.yo;yStep='1';yPick=null;yAct=null;const ex=yE();if(ex){const o=yActive(ex);yStep=yCount(o)?(yApps(ex).length?'4':'3'):'2';if(ex.date<yToday())yStep='6';}yDet();window.scrollTo(0,0);return;}
+   if(b.dataset.ydel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='삭제';}},4000);return;}const id=b.dataset.ydel,ex=YL.find(v=>v.id===id);YL=YL.filter(v=>v.id!==id);ySave();toast((ex?xD(ex.date):'')+' 심사를 지웠어요');yList();return;}
+   if(b.dataset.ykg!==undefined){ykG=b.dataset.ykg;yKidsDraw();return;}
+   if(a==='kidnew'){run('hubExamKidSet',TOK,'',{name:'새 아이'}).then(r=>{YK.push(r);ykQ='';ykG='';ykOpen=r.id;yKidsDraw();const f=document.querySelector('[data-kid="'+r.id+'"] [data-ykf=name]');}).catch(err=>alert(emsg(err)));return;}
+   if(b.dataset.yps&&x){x.passStyle=b.dataset.yps;ySave();yDet();return;}
+   if(a==='allpass'&&x){const o=yActive(x);YG.forEach(g=>o[g].forEach(n=>{x.res[n]='pass';}));ySave();yDet();toast('전원 합격으로 표시했어요 🎉');return;}
+   if(a==='allclear'&&x){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 결과가 지워져요';return;}x.res={};ySave();yDet();return;}
+   if(b.dataset.ys){yStep=b.dataset.ys;yPick=null;yAct=null;yDet();window.scrollTo(0,0);return;}
+   if(a==='back'){yCur=null;yPick=null;yAct=null;yList();window.scrollTo(0,0);return;}
+   if(a==='new'){yNew=true;yList();return;}
+   if(a==='cancel'){yNew=false;yList();return;}
+   if(a==='make'){const d=el('yNd').value;if(!d){el('yNm').textContent='심사일을 골라 주세요.';return;}const ne=yFix({id:'e'+Date.now().toString(36),date:d,no:el('yNo').value,memo:''});YL.push(ne);yNew=false;ySave();yCur=ne.id;yStep='2';yDet();return;}
+   if(b.dataset.ycp){const k=b.dataset.ycp;yCopyText(el('yt_'+k).value,el('ym_'+k),el('yt_'+k));return;}
+   if(b.dataset.ydl){const o=yImgs[b.dataset.ydl];if(o)xDown(o[0],o[1],el('yi_'+b.dataset.ydl));return;}
+   if(b.dataset.ysh){const o=yImgs[b.dataset.ysh];if(o)xSend(o[0],o[1],el('yi_'+b.dataset.ysh));return;}
+   if(b.dataset.yg!==undefined){yPick=b.dataset.yg||null;yAct=null;yDet();const q=el('yPq');if(q)q.focus();return;}
+   if(b.dataset.yad&&x){const n=b.dataset.yad;YG.forEach(k=>{x.g[k]=x.g[k].filter(v=>v!==n);});x.g[yPick].push(n);x.post=x.post.filter(p=>p.n!==n);ySave();const q=el('yPq').value;yDet();el('yPq').value=q;yRes();return;}
+   if(a==='addn'&&x){const n=el('yPn').value.trim();if(n&&x.g[yPick].indexOf(n)<0)x.g[yPick].push(n);ySave();yDet();return;}
+   if(b.dataset.yn&&x){yAct={n:b.dataset.yn,g:b.dataset.ygg};yPick=null;yDet();return;}
+   if(a==='close'){yAct=null;yDet();return;}
+   if(a==='rm'&&x&&yAct){x.g[yAct.g]=x.g[yAct.g].filter(v=>v!==yAct.n);yAct=null;ySave();yDet();return;}
+   if(a==='post'&&x&&yAct){const to=el('yTo').value;x.post.push({n:yAct.n,g:yAct.g,to:to});const t=YL.find(v=>v.id===to);if(t){yFix(t);if(t.g[yAct.g].indexOf(yAct.n)<0)t.g[yAct.g].push(yAct.n);}toast(yAct.n+' → '+(t?xD(t.date)+' 심사':'다음 심사')+'로 연기했어요');yAct=null;ySave();yDet();return;}
+   if(b.dataset.yun!==undefined&&x){const p=x.post[Number(b.dataset.yun)];if(p){const t=YL.find(v=>v.id===p.to);if(t&&p.g)t.g[p.g]=t.g[p.g].filter(v=>v!==p.n);x.post.splice(Number(b.dataset.yun),1);if(p.g&&x.g[p.g].indexOf(p.n)<0)x.g[p.g].push(p.n);ySave();yDet();}return;}
+   if(b.dataset.yrp&&x){const n=b.dataset.yrp;x.res[n]=x.res[n]==='pass'?'':'pass';if(!x.res[n])delete x.res[n];ySave();yDet();return;}
+   if(b.dataset.yrf&&x){const n=b.dataset.yrf;x.res[n]=x.res[n]==='fail'?'':'fail';if(!x.res[n])delete x.res[n];ySave();yDet();return;}
+   if(a==='delx'&&x){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 이 심사 기록이 지워져요';return;}YL=YL.filter(v=>v.id!==x.id);yCur=null;ySave();yList();return;}
+   if(a==='link'&&x){yCopyText(YURL+'?d='+x.date,el('yAm'));return;}
+   if(a==='sheet'&&x){el('yAm').textContent='시트 만드는 중…';run('hubExamExport',TOK,x.date).then(u=>{el('yAm').innerHTML='시트를 만들었어요. <a href="'+xEsc(u)+'" target="_blank" rel="noopener">열기 ↗</a>';}).catch(err=>{el('yAm').textContent=emsg(err);});return;}
+   if(a==='roster'&&x){el('yAm').textContent='연명부 만드는 중… (10초쯤)';run('hubExamRoster',TOK,x.date).then(o=>{const bin=atob(o.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));el('yAm').innerHTML='연명부를 만들었어요 ('+o.n+'명). <a href="'+url+'" download="'+xEsc(o.name)+'">⬇ PDF 내려받기</a> · <a href="'+xEsc(o.url)+'" target="_blank" rel="noopener">드라이브에서 열기·인쇄</a> · <a href="'+xEsc(o.sheet)+'" target="_blank" rel="noopener">시트로 고치기</a>';}).catch(err=>{el('yAm').textContent=emsg(err);});return;}
+   const d=b.closest('[data-aid]');
+   if(d){const id=d.dataset.aid,ap=YA.find(v=>v.id===id),m=d.querySelector('[data-yam]');
+     if(b.dataset.yc2!==undefined){yCopyText(b.dataset.yc2,m);return;}
+     if(b.dataset.yrrn){const s=d.querySelector('.xrrn');if(b.dataset.full){yCopyText(b.dataset.full,m);return;}b.textContent='…';run('hubExamRrn',TOK,id).then(v=>{s.textContent=v;b.dataset.full=v;b.textContent='복사';}).catch(err=>{b.textContent='보기';m.textContent=emsg(err);});return;}
+     if(b.dataset.ydone&&ap){const nv=!ap.done;run('hubExamAppSet',TOK,id,{done:nv}).then(()=>{ap.done=nv;yOpen=id;yDraw();}).catch(err=>{m.textContent=emsg(err);});return;}
+     if(b.dataset.yadel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 지워져요';return;}run('hubExamAppDel',TOK,id).then(()=>{YA=YA.filter(v=>v.id!==id);yDraw();toast('신청서를 지웠어요');}).catch(err=>{m.textContent=emsg(err);});return;}
+   }
+ });
+

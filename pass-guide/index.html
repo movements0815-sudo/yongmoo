@@ -47,6 +47,12 @@
   ul.dot li{margin:4px 0}
   .two{display:grid;gap:10px}
   .os b{display:block;color:var(--gold2)}
+  .gift .big{margin:0 0 12px;font-size:19px;font-weight:900;color:var(--gold2)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opts div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .opts i{display:block;font-style:normal;font-size:30px;line-height:1.2}
+  .opts b{display:block;font-size:15px;margin-top:4px}
+  .opts span{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
   footer{margin-top:36px;text-align:center;color:var(--sub);font-size:13.5px}
   .fake{font-size:11.5px;color:var(--sub);text-align:center;margin:6px 0 0}
 </style>
@@ -62,7 +68,7 @@
   </header>
 
   <nav aria-label="목차">
-    <a href="#login">로그인</a><a href="#see">볼 수 있는 것</a><a href="#praise">칭찬합시다</a><a href="#home">홈 화면 추가</a><a href="#tip">알아 두기</a>
+    <a href="#login">로그인</a><a href="#see">볼 수 있는 것</a><a href="#gift">포인트 교환</a><a href="#praise">칭찬합시다</a><a href="#home">홈 화면 추가</a><a href="#tip">알아 두기</a>
   </nav>
 
   <section id="login">
@@ -98,8 +104,18 @@
     <p class="fake">화면 예시는 가짜 이름으로 만든 예시예요.</p>
   </section>
 
+  <section id="gift">
+    <h2><span class="n">3</span>🎁 모은 포인트는 이렇게 써요</h2>
+    <div class="card gift">
+      <p class="big">5,000P마다 교환할 수 있어요!</p>
+      <div class="opts"><div><i>📚</i><b>도서문화상품권</b><span>책 좋아하는 우리 아이에게</span></div><div><i>☕</i><b>커피 쿠폰</b><span>열심히 응원한 부모님을 위한(?)</span></div></div>
+      <p style="margin:12px 0 0">교환할 때는 <b>인증샷과 함께 부모님께 따로 연락</b>드릴게요.</p>
+      <p class="note">아이 편에 보내면…<br>커피 쿠폰이 집까지 무사히 도착한다는 보장이 없어서요 😆</p>
+    </div>
+  </section>
+
   <section id="praise">
-    <h2><span class="n">3</span>👏 칭찬합시다</h2>
+    <h2><span class="n">4</span>👏 칭찬합시다</h2>
     <div class="card">
       <p style="margin:0 0 10px">집에서 아이가 잘한 일을 도장에 알려 주세요.<br>큰사범님이 확인한 뒤 도장에서 칭찬해 주고,<br>칭찬 도장을 찍어 드려요.</p>
       <ul class="dot">
@@ -114,7 +130,7 @@
   </section>
 
   <section id="home">
-    <h2><span class="n">4</span>홈 화면에 추가하기</h2>
+    <h2><span class="n">5</span>홈 화면에 추가하기</h2>
     <div class="two">
       <div class="card os"><b>아이폰 (사파리)</b>여권을 연 뒤 아래 <b style="display:inline;color:inherit">공유 버튼</b> → [홈 화면에 추가]</div>
       <div class="card os"><b>안드로이드 (크롬 · 삼성 인터넷)</b>여권을 연 뒤 오른쪽 위 ⋮ 또는 아래 ≡ → [홈 화면에 추가]</div>
@@ -123,7 +139,7 @@
   </section>
 
   <section id="tip">
-    <h2><span class="n">5</span>알아 두면 좋아요</h2>
+    <h2><span class="n">6</span>알아 두면 좋아요</h2>
     <div class="card">
       <ul class="dot">
         <li>출석 포인트는 <b>도장에서 출석하면</b> 자동으로 쌓여요.<br>집에서 여권을 열 때는 출석이 되지 않고 보기만 돼요.</li>

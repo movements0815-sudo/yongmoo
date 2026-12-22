@@ -17,6 +17,24 @@
   .wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
           font: 700 17px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #1d3f9a; }
 </style>
+<script>
+  /* 카카오톡 안 브라우저는 감싼 구글 화면을 막음 → 휴대폰 기본 브라우저로 넘겨서 엶 */
+  (function () {
+    if (!/KAKAOTALK/i.test(navigator.userAgent)) return;
+    var ext = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    location.href = ext;
+    document.addEventListener('DOMContentLoaded', function () {
+      var f = document.querySelectorAll('iframe');
+      for (var i = 0; i < f.length; i++) f[i].parentNode.removeChild(f[i]);
+      var w = document.querySelector('.wait');
+      if (!w) return;
+      w.style.cssText = 'flex-direction:column;text-align:center;line-height:1.7;padding:0 24px';
+      w.innerHTML = '<div>휴대폰 기본 브라우저에서<br>열고 있어요.</div>'
+        + '<a href="' + ext + '" style="margin-top:18px;padding:12px 22px;border-radius:12px;'
+        + 'background:#1d222b;color:#fff;text-decoration:none;font-size:15px">안 열리면 여기를 눌러 주세요</a>';
+    });
+  })();
+</script>
 </head>
 <body>
 <div class="wait">입관 설문을 여는 중…</div>

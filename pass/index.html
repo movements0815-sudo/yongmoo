@@ -43,7 +43,11 @@
   /* 구글 Apps Script 프로그램을 감싸서 위쪽 안내 띠가 안 보이게 함. 주소 뒤 ?값은 그대로 넘김 */
   var base = 'https://script.google.com/macros/s/AKfycbygF7gxt37NiSgcQm2SuDQQiyAa1Gf5FwMUsA9ixaaissZPbUAgPCYi8yYMyKF9kWM/exec', extra = '', q = location.search.replace(/^\?/, '');
   var parts = [extra, q].filter(function (s) { return s; }).join('&');
-  document.getElementById('app').src = base + (parts ? '?' + parts : '') + location.hash;
+  /* 안쪽 화면을 열 때마다 새로 만듦: 뒤로 가기를 거듭하면 브라우저가 예전 빈 화면으로 되돌려 "여는 중…"에 멈추던 것 고침 (2026-12-24) */
+  var old = document.getElementById('app'), app = old.cloneNode(false);
+  app.name = 'a' + Date.now() + Math.random().toString(36).slice(2);
+  old.parentNode.replaceChild(app, old);
+  app.src = base + (parts ? '?' + parts : '') + location.hash;
 </script>
 </body>
 </html>

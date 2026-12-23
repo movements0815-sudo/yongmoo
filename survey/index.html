@@ -38,7 +38,14 @@
 </head>
 <body>
 <div class="wait">입관 설문을 여는 중…</div>
-<iframe src="https://script.google.com/macros/s/AKfycbzpf0D04jUpKagOR9jQ0r14tqIWiw-ccKsI-lMd5o0fLRgv8N3Aa7FV3-rKC67yMH41rw/exec"
+<iframe id="app" data-src="https://script.google.com/macros/s/AKfycbzpf0D04jUpKagOR9jQ0r14tqIWiw-ccKsI-lMd5o0fLRgv8N3Aa7FV3-rKC67yMH41rw/exec"
         title="용무태권도 입관 설문" allow="clipboard-write"></iframe>
+<script>
+  /* 안쪽 화면을 열 때마다 새로 만듦: 뒤로 가기를 거듭하면 브라우저가 예전 빈 화면으로 되돌려 멈추던 것 고침 (2026-12-24) */
+  var old = document.getElementById('app'), app = old.cloneNode(false);
+  app.name = 'a' + Date.now() + Math.random().toString(36).slice(2);
+  old.parentNode.replaceChild(app, old);
+  app.src = app.getAttribute('data-src');
+</script>
 </body>
 </html>

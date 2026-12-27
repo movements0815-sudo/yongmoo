@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>용무태권도 관리자</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#090a0d">
+<meta name="theme-color" content="#0b1126">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://ssl.gstatic.com">
@@ -16,18 +16,13 @@
 <link rel="preconnect" href="https://n-mwzuwjpxtjawxpp3zu6md7jrvg77wp6xhyuivpy-0lu-script.googleusercontent.com" crossorigin>
 <link rel="dns-prefetch" href="https://n-mwzuwjpxtjawxpp3zu6md7jrvg77wp6xhyuivpy-0lu-script.googleusercontent.com">
 <style>
-  html, body { margin: 0; height: 100%; background: #090a0d; overflow: hidden; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #090a0d; opacity: 0; }
+  html, body { margin: 0; height: 100%; background: #0b1126; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0b1126; opacity: 0; }
   iframe.on { opacity: 1; }
-  html.w, html.w body, html.w iframe { background: #f7f7f5; }
-  html.w .wait { color: #6c6d6a; }
   .wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-          font: 700 17px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #92959c; }
+          font: 700 17px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #b7bfd6; }
 </style>
 <script>
-  /* 지난번에 고른 화면 색(어둡게·밝게)으로 바탕을 먼저 칠해 흰 화면이 번쩍이지 않게 함 */
-  function ymTh(w) { document.documentElement.className = w ? 'w' : ''; document.querySelector('meta[name=theme-color]').content = w ? '#f7f7f5' : '#090a0d'; }
-  try { ymTh(localStorage.getItem('ym_wrap_theme') === 'w'); } catch (e) {}
   /* 카카오톡 안 브라우저는 감싼 구글 화면을 막음 → 휴대폰 기본 브라우저로 넘겨서 엶 */
   (function () {
     if (!/KAKAOTALK/i.test(navigator.userAgent)) return;
@@ -61,7 +56,6 @@
   function show() { app.classList.add('on'); }
   addEventListener('message', function (e) {
     if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google|googleusercontent)\.com$/.test(e.origin) || !e.data || e.data.ymHome !== 1) return;
-    var w = e.data.th === 'w'; ymTh(w); try { localStorage.setItem('ym_wrap_theme', w ? 'w' : 'b'); } catch (x) {}
     show();
   });
   app.addEventListener('load', function () { setTimeout(show, 3500); });

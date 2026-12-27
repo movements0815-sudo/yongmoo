@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>용무태권도 관리자</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f3f5fa">
+<meta name="theme-color" content="#090a0d">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://ssl.gstatic.com">
@@ -16,12 +16,18 @@
 <link rel="preconnect" href="https://n-mwzuwjpxtjawxpp3zu6md7jrvg77wp6xhyuivpy-0lu-script.googleusercontent.com" crossorigin>
 <link rel="dns-prefetch" href="https://n-mwzuwjpxtjawxpp3zu6md7jrvg77wp6xhyuivpy-0lu-script.googleusercontent.com">
 <style>
-  html, body { margin: 0; height: 100%; background: #f3f5fa; overflow: hidden; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  html, body { margin: 0; height: 100%; background: #090a0d; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #090a0d; opacity: 0; }
+  iframe.on { opacity: 1; }
+  html.w, html.w body, html.w iframe { background: #f7f7f5; }
+  html.w .wait { color: #6c6d6a; }
   .wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-          font: 700 17px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #1d3f9a; }
+          font: 700 17px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #92959c; }
 </style>
 <script>
+  /* 지난번에 고른 화면 색(어둡게·밝게)으로 바탕을 먼저 칠해 흰 화면이 번쩍이지 않게 함 */
+  function ymTh(w) { document.documentElement.className = w ? 'w' : ''; document.querySelector('meta[name=theme-color]').content = w ? '#f7f7f5' : '#090a0d'; }
+  try { ymTh(localStorage.getItem('ym_wrap_theme') === 'w'); } catch (e) {}
   /* 카카오톡 안 브라우저는 감싼 구글 화면을 막음 → 휴대폰 기본 브라우저로 넘겨서 엶 */
   (function () {
     if (!/KAKAOTALK/i.test(navigator.userAgent)) return;
@@ -42,7 +48,7 @@
 </head>
 <body>
 <div class="wait">여는 중…</div>
-<iframe id="app" title="용무태권도 관리자" allow="clipboard-write; clipboard-read; fullscreen; screen-wake-lock; autoplay; camera" allowfullscreen></iframe>
+<iframe id="app" title="용무태권도 관리자" allow="clipboard-write; clipboard-read; fullscreen; screen-wake-lock; autoplay" allowfullscreen></iframe>
 <script>
   /* 구글 Apps Script 프로그램을 감싸서 위쪽 안내 띠가 안 보이게 함. 주소 뒤 ?값은 그대로 넘김 */
   var base = 'https://script.google.com/macros/s/AKfycbw4FeF30Pf941TW1BzSHmugrrYb80T0bWRL6qFt7bHiPhelgZEFPlMm89pxhZiZBgUn-g/exec', extra = 'p=admin', q = location.search.replace(/^\?/, '');
@@ -51,6 +57,15 @@
   var old = document.getElementById('app'), app = old.cloneNode(false);
   app.name = 'a' + Date.now() + Math.random().toString(36).slice(2);
   old.parentNode.replaceChild(app, old);
+  /* 안쪽 화면이 준비됐다고 알려 오면 보여 줌. 소식이 없어도(오류 안내 화면 등) 잠시 뒤에는 보여 줌 */
+  function show() { app.classList.add('on'); }
+  addEventListener('message', function (e) {
+    if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google|googleusercontent)\.com$/.test(e.origin) || !e.data || e.data.ymHome !== 1) return;
+    var w = e.data.th === 'w'; ymTh(w); try { localStorage.setItem('ym_wrap_theme', w ? 'w' : 'b'); } catch (x) {}
+    show();
+  });
+  app.addEventListener('load', function () { setTimeout(show, 3500); });
+  setTimeout(show, 9000);
   app.src = base + (parts ? '?' + parts : '') + location.hash;
 </script>
 </body>

@@ -107,6 +107,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .ms{text-align:center;padding:30vh 0 0}.ms p{margin:10px 0 20px;color:var(--mut)}#T{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));margin:0 auto;max-width:420px;background:#1b1235;color:#fff;border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;font-size:16px;z-index:30}
 #T[hidden]{display:none}
 .who{display:flex;gap:4px;background:#e1e6ef;border-radius:14px;padding:4px;margin-bottom:14px}.who button{flex:1;border-radius:11px;padding:9px 0;font-weight:700;color:var(--mut)}.who .on{background:#fff;color:var(--d)}
+button.st{position:relative}button.st::after{content:"";position:absolute;inset:-11px}.wkn button:disabled{opacity:.3;cursor:default}
+@media(max-width:374px){.lg{font-size:33px}.sr{font-size:20px}.bh{width:140px;font-size:16px}.hx .br{width:70px}.col{padding:9px}.fc img{width:28px;height:28px}.fc{gap:4px}.pb{padding:5px 6px;font-size:14px}.col .it{padding:8px 7px}.nm{overflow-wrap:anywhere}.gc{gap:8px}.gb{min-width:78px;padding:0 6px 5px}}
+.nav:empty{display:none}
 .pick{padding-top:24vh}.pick div{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pick button{background:var(--c);color:#fff;border-radius:20px;padding:34px 0;font-size:26px;font-weight:800}
 </style></head><body><div id="A"></div><div class="nav" id="N"></div><div id="S"></div><div id="F" onclick="fe()" hidden></div><div id="T" role="status" hidden></div>
 <script>
@@ -144,7 +147,9 @@ const dn=d=>{const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());t.
 const key=(k,x,D)=>k+'_'+(D||iso(dn(day)))+'_'+x.id,ss=q=>(ST[q]||'')[0]||'';
 /* 공휴일에는 매주 하는 방과후와 수영을 뺌. 하루만 넣은 일정은 그대로 */
 const HD={'2027-01-01':'새해 첫날','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-02-09':'설 대체공휴일','2027-03-01':'삼일절','2027-05-05':'어린이날','2027-05-13':'부처님 오신 날','2027-06-06':'현충일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'},hd=d=>HD[iso(dn(d))]||'';
-const hit=(x,D,w)=>x.on?x.on===D:x.d.includes(w)&&(!x.from||x.from<=D)&&(!x.to||D<=x.to);
+/* 쓰는 기간. 늘리려면 P1만 바꾸면 됨 */
+const P0='2026-12-28',P1='2027-02-28',inP=D=>P0<=D&&D<=P1,PE=D=>D>P1?'방학 프로그램이 끝났어요':D<P0?'시작하기 전이에요':'';
+const hit=(x,D,w)=>!inP(D)?false:x.on?x.on===D:x.d.includes(w)&&(!x.from||x.from<=D)&&(!x.to||D<=x.to);
 const of=(k,d)=>{const D=iso(dn(d));return L.filter(x=>(x.who===k||x.who==='all')&&hit(x,D,d)&&!(HD[D]&&!x.by&&!x.on)).sort((a,b)=>(a.s||'99').localeCompare(b.s||'99')||a.id.localeCompare(b.id))};
 const SC=(k,d)=>of(k,d).filter(x=>!x.by),HW=(k,d)=>of(k,d).filter(x=>x.by);
 const stars=k=>Object.keys(ST).reduce((s,q)=>s+(q.startsWith(k+'_')&&ST[q][0]==='a'?+ST[q].slice(1)||0:0),(S.star||{})[k]||0);
@@ -165,8 +170,8 @@ async function sync(){if(busy||bad||!K)return;busy=true;clearTimeout(tmr);const 
  try{const r=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:K,ops}),signal:c.signal}),j=await r.json();
   if(j.err==='key'){bad='key'}else if(j.err)throw 0;else{S=j;QU=QU.slice(ops.length);fail=0;keep();if(j.bad)toast('저장하지 못한 것이 있어요. 다시 확인해 주세요')}}catch(e){fail++}
  clearTimeout(t);busy=false;calc();R();if(!bad&&(QU.length||!S))tmr=setTimeout(sync,fail?Math.min(30000,2500*fail):30)}
-let tt=0;function toast(s){const t=G('T');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;note()},4000)}
-function note(){if(G('T').hidden===false&&tt&&!G('T').dataset.n)return;const w=fail&&QU.length;G('T').hidden=!w;if(w)G('T').textContent='인터넷이 연결되면 저장할게요'}
+let tt=0;function toast(s){const t=G('T');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{tt=0;t.hidden=true;note()},4000)}
+function note(){if(tt)return;const w=fail&&QU.length?'인터넷이 연결되면 저장할게요':fail>1&&S?'연결이 끊겨 예전 화면일 수 있어요':'';G('T').hidden=!w;if(w)G('T').textContent=w}
 /* ---- 아이 게임 화면 ---- */
 const BN=['로봇 타이탄','불꽃 드래곤','얼음 거인','그림자 닌자'],BO=d=>WO.indexOf(d)%4;
 const QC=n=>/영어/.test(n)?'#3f7dff':/축구/.test(n)?'#1fae54':/티볼/.test(n)?'#8a4bff':/큐브/.test(n)?'#e06a00':/요리/.test(n)?'#e2394f':/수영/.test(n)?'#0c93b8':'#5b55b8';
@@ -181,23 +186,23 @@ function kid(){
  else if(D.length)h+=`<img class="bo" src="${IM['boss'+b]}" alt=""><div class="bh o">${BN[b]}<div class="br"><i style="transform:scaleX(${1-cnt/D.length})"></i></div></div>`;
  h+='</div></div><div class="w">';
  if(tab==='week')return h+'<div class="gw">'+WO.map(d=>{const L2=SC(k,d),m=HW(k,d).length;return`<div class="gd ${d===TD?'td':''}">${DW[d]}<small>${dn(d).getDate()}일</small></div><div class="gl">`+(L2.map(x=>`<div class="gi"><span style="--q:${QC(x.n)}">${rg(x)}</span>${H(x.n)}</div>`).join('')||`<p>${hd(d)?hd(d)+' · ':''}방과후 없음</p>`)+(m?`<p>미션 ${m}개</p>`:'')+'</div>'}).join('')+'</div></div>';
- h+=strip()+'<div class="gcol"><div class="gcs"><h2 class="o">방과후 · 일정</h2>'+(T.map(x=>{const c=x===cur,n=x===nx,w=c?(x.e?['지금!',left(end(x)-NMN)+' 남음']:['지금!','']):n?['다음',left(mn(x.s)-NMN)+' 뒤']:null;return`<div class="gc ${c?'cur':isT&&end(x)<=NMN?'past':''}"><div class="tm o" style="--q:${QC(x.n)}"><small>${ap(x.s)[0]}</small>${ap(x.s)[1]}</div><div class="n">${H(x.n)}<small>${x.m?H(x.m):x.e?ap(x.e)[1]+'에 끝나요':''}</small></div>${c?`<div class="lt o">${w[0]}<small class="o">${w[1]}</small></div>`:n?`<span class="tw">${w[1]}</span>`:x.who==='all'?'<span class="tw">같이 가요</span>':''}</div>`}).join('')||`<div class="gc"><div class="n">${hd(day)||'방과후가 없는 날이에요'}${hd(day)?'<small>공휴일이라 쉬어요</small>':''}</div></div>`)+'</div>';
+ h+=strip()+'<div class="gcol"><div class="gcs"><h2 class="o">방과후 · 일정</h2>'+(T.map(x=>{const c=x===cur,n=x===nx,w=c?(x.e?['지금!',left(end(x)-NMN)+' 남음']:['지금!','']):n?['다음',left(mn(x.s)-NMN)+' 뒤']:null;return`<div class="gc ${c?'cur':isT&&end(x)<=NMN?'past':''}"><div class="tm o" style="--q:${QC(x.n)}"><small>${ap(x.s)[0]}</small>${ap(x.s)[1]}</div><div class="n">${H(x.n)}<small>${x.m?H(x.m):x.e?ap(x.e)[1]+'에 끝나요':''}</small></div>${c?`<div class="lt o">${w[0]}<small class="o">${w[1]}</small></div>`:n?`<span class="tw">${w[1]}</span>`:x.who==='all'?'<span class="tw">같이 가요</span>':''}</div>`}).join('')||`<div class="gc"><div class="n">${PE(DD)||hd(day)||'방과후가 없는 날이에요'}${!PE(DD)&&hd(day)?'<small>공휴일이라 쉬어요</small>':''}</div></div>`)+'</div>';
  h+=`<div class="gcs"><h2 class="o">숙제 · 미션${D.length?`<em>${cnt} / ${D.length}</em>`:''}</h2>`+(isT||!D.length?'':'<p class="nx">'+(DD<iso(now)?"지난 날의 미션이에요":"그날이 되면 도전할 수 있어요")+'</p>');
- return h+(D.map(x=>{const s=ss(key(k,x)),i=icon(x.n);return`<div class="gc"><div class="ic" style="--q:${i[0]}">${i[1]}</div><div class="n">${H(x.n)}<small>${BY[x.by]} · ${x.p}P</small></div><button class="gb o ${s}" ${s==='a'||!isT?'disabled':''} onclick="tg('${x.id}')">${s==='a'?'클리어!':s==='p'?'확인 중':isT?'완료!':DD<iso(now)?'지남':'대기'}</button></div>`}).join('')||'<div class="gc"><div class="n">미션이 없는 날이에요<small>푹 쉬어요</small></div></div>')+'</div></div></div>'}
+ return h+(D.map(x=>{const s=ss(key(k,x)),i=icon(x.n);return`<div class="gc"><div class="ic" style="--q:${i[0]}">${i[1]}</div><div class="n">${H(x.n)}<small>${BY[x.by]} · ${x.p}P</small></div><button class="gb o ${s}" ${s==='a'||!isT?'disabled':''} onclick="tg('${x.id}')">${s==='a'?'클리어!':s==='p'?'확인 중':isT?'완료!':DD<iso(now)?'지남':'대기'}</button></div>`}).join('')||`<div class="gc"><div class="n">${PE(DD)||'미션이 없는 날이에요<small>푹 쉬어요</small>'}</div></div>`)+'</div></div></div>'}
 /* 완료를 누르면 영웅이 보스를 공격 */
 let FT=0;
 function fight(k,a,z,p){const b=BO(day),f=G('F'),l=z===0;clearTimeout(FT);f.className=(l?'last ':'')+'s'+b;f.style.backgroundImage=`url(${IM['bg'+b]}),${SKY[b]}`;f.style.backgroundSize='auto 78%,cover';f.innerHTML=`<div class="bx"><div class="fp o">${BN[b]}<div class="br"><i style="--a:${a};--b:${z}"></i></div></div><img class="fb" src="${IM['boss'+b]}" alt=""><img class="fh" src="${IM[k+'_k']}" alt=""><div class="fx o">퍽!</div><div class="fw o">${l?'<b class="o">승리!</b>오늘 미션을 모두 했어요':'공격 성공!'}<br>아빠가 확인하면 ${p}P</div></div>`;f.hidden=false;if(l){const im=f.querySelector(".fh");setTimeout(()=>{im.src=IM[k+"_s"];im.classList.add("up")},960)}FT=setTimeout(fe,l?3600:2400)}
 function fe(){clearTimeout(FT);G('F').hidden=true}
-function tg(i){const k=U,x=L.find(x=>x.id===i),D=HW(k,TD);day=TD;const q=key(k,x);if(!x||ss(q)==='a')return;const n=D.length,c=D.filter(x=>ss(key(k,x))).length,on=!ss(q);send({t:'mark',kid:k,date:iso(now),id:i,on});if(on)fight(k,1-c/n,1-(c+1)/n,x.p)}
+function tg(i){const k=U,x=L.find(x=>x.id===i),D=HW(k,TD);day=TD;const q=key(k,x);if(!x||ss(q)==='a')return;const n=D.length,c=D.filter(x=>ss(key(k,x))).length,on=!ss(q);if(!on&&!confirm('완료를 취소할까요?'))return;send({t:'mark',kid:k,date:iso(now),id:i,on});if(on)fight(k,1-c/n,1-(c+1)/n,x.p)}
 function pa(){
  const dad=U==='dad',wn=['지난주','이번 주','다음 주'][wo+1]||(()=>{const t=dn(1);return (t.getMonth()+1)+'월 '+t.getDate()+'일 주'})();
- let h=sw()+`<div class="top"><div><h1>${tab==='week'?'일주일 시간표':dad?'아빠 화면':'엄마 화면'}</h1><div class="dt">${tab==='week'?'누르면 바로 고칠 수 있어요':ds(day)}</div></div><button class="btn" onclick="op('')">+ 숙제 내기</button></div><div class="wkn"><button aria-label="앞 주" onclick="wo--;R()">‹</button><span>${wn}</span><button aria-label="다음 주" onclick="wo++;R()">›</button></div>`;
- if(tab==='week')return h+'<div class="wk"><div></div>'+TWO.map(k=>`<div class="h">${H(NM[k])}</div>`).join('')+WO.map(d=>`<div class="dn ${!wo&&d===TD?'td':''}">${DW[d]}</div>`+TWO.map(k=>'<div class="cell">'+(SC(k,d).map(x=>`<button class="it jh_" onclick="op('${x.id}')"><small>${rg(x)}</small>${H(x.n)}</button>`).join('')||`<div class="it no">${hd(d)||'수업 없음'}</div>`)+'</div>').join('')).join('')+'</div>';
+ let h=sw()+`<div class="top"><div><h1>${tab==='week'?'일주일 시간표':dad?'아빠 화면':'엄마 화면'}</h1><div class="dt">${tab==='week'?'누르면 바로 고칠 수 있어요':ds(day)}</div></div><button class="btn" onclick="op('')">+ 숙제 내기</button></div><div class="wkn"><button aria-label="앞 주" ${iso(dn(1))<=P0?'disabled':''} onclick="wo--;R()">‹</button><span>${wn}</span><button aria-label="다음 주" ${iso(dn(0))>=P1?'disabled':''} onclick="wo++;R()">›</button></div>`;
+ if(tab==='week')return h+'<div class="wk"><div></div>'+TWO.map(k=>`<div class="h">${H(NM[k])}</div>`).join('')+WO.map(d=>`<div class="dn ${!wo&&d===TD?'td':''}">${DW[d]}</div>`+TWO.map(k=>'<div class="cell">'+(SC(k,d).map(x=>`<button class="it jh_" onclick="op('${x.id}',${d})"><small>${rg(x)}</small>${H(x.n)}</button>`).join('')||`<div class="it no">${hd(d)||'수업 없음'}</div>`)+'</div>').join('')).join('')+'</div>';
  const W=wait();h+=strip();
  if(W.length&&dad){const o=W.filter(z=>z.date!==iso(dn(day))).length;h+=`<div class="wait"><span>확인을 기다려요 ${W.length}개${o?`<small>다른 날 숙제 ${o}개 포함</small>`:''}</span><button class="btn" onclick="ok()">모두 확인</button></div>`}
  const sec=(t,F,z)=>`<h2>${t}</h2><div class="two g">`+TWO.map(k=>`<div class="col"><h3>${face(k)}${z?`<button class="pb" aria-label="포인트 보기" onclick="pt('${k}')">${cm(bal(k))}</button>`:''}</h3>`+(F(k,day).map(x=>{const s=ss(key(k,x)),w=s==='a'?'확인함':s==='p'?'확인 전':'아직';return`<div class="it jh_"><button class="nm" onclick="op('${x.id}')">${z?'':'<small>'+rg(x)+'</small>'}${H(x.n)}${z?'<small>'+BY[x.by]+'</small>':''}</button>${!z?'':dad?`<button class="st ${s}" aria-label="${w}" onclick="tp('${k}','${x.id}')">${CK}</button>`:`<span class="st ${s}" role="img" aria-label="${w}">${CK}</span>`}</div>`}).join('')||`<div class="it no">${!z&&hd(day)||'없음'}</div>`)+'</div>').join('')+'</div>';
  return h+sec('방과후 · 일정',SC,0)+sec('숙제 · 미션',HW,1)}
-const wait=()=>Object.keys(ST).filter(q=>ST[q]==='p').map(q=>{const a=q.split('_');return{kid:a[0],date:a[1],id:a[2]}}).filter(z=>L.some(x=>x.id===z.id));
+const wait=()=>Object.keys(ST).filter(q=>ST[q]==='p').map(q=>{const a=q.split('_');return{kid:a[0],date:a[1],id:a[2]}}).filter(z=>L.some(x=>x.id===z.id&&(x.who===z.kid||x.who==='all')&&hit(x,z.date,new Date(z.date+'T00:00').getDay())));
 /* 부모님 링크: 아빠·엄마 고르기 */
 function who(w){if(w===WHO)return;if(QU.length)return toast('저장하고 있어요. 잠시 뒤에 다시 눌러 주세요');try{localStorage.setItem(WK,w)}catch(e){return toast('이 브라우저에서는 고를 수 없어요. 다른 브라우저로 열어 주세요')}location.reload()}
 const sw=()=>PL?`<div class="who" role="group" aria-label="누가 쓰나요">${[['dad','아빠'],['mom','엄마']].map(a=>`<button class="${WHO===a[0]?'on':''}" aria-pressed="${WHO===a[0]}" onclick="who('${a[0]}')">${a[1]}</button>`).join('')}</div>`:'';
@@ -208,12 +213,15 @@ function R(){
  document.body.className=PA()?'pa':'gm';G('A').className=PA()?'w':'';document.title=PA()?(U==='dad'?'아빠':'엄마')+' 화면':NM[U]+' 히어로';
  const h=PA()?pa():kid();if(h!==HT){HT=h;G('A').innerHTML=h}
  const n=[['today','오늘'],['week','일주일']].map(a=>`<button class="${tab===a[0]?'on':''}" onclick="tab='${a[0]}';day=TD;wo=0;R();scrollTo(0,0)">${a[1]}</button>`).join('');if(G('N').innerHTML!==n)G('N').innerHTML=n}
-function tp(k,i){if(U!=='dad')return;send({t:'ok',on:ss(key(k,{id:i}))!=='a',l:[{kid:k,date:iso(dn(day)),id:i}]})}
+function tp(k,i){if(U!=='dad'||(ss(key(k,{id:i}))==='a'&&!confirm('확인을 취소할까요? 받은 포인트도 빠져요')))return;send({t:'ok',on:ss(key(k,{id:i}))!=='a',l:[{kid:k,date:iso(dn(day)),id:i}]})}
 function ok(){if(U!=='dad')return;const l=wait();if(l.length)send({t:'ok',on:true,l})}
-function op(i){const x=L.find(x=>x.id===i),D=iso(dn(day));er='';ed=x?{...x,d:[...x.d]}:{id:'',who:'all',n:'',s:'',e:'',d:[day],p:20,m:'',by:U,on:D,from:D,to:''};ed.b0=ed.by||U;ed.o0=ed.on||D;sh()}
-function cl(){ed=null;G('S').innerHTML=''}
+function op(i,w=day){const x=L.find(x=>x.id===i),D=iso(dn(w));er='';ed=x?{...x,d:[...x.d]}:{id:'',who:'all',n:'',s:'',e:'',d:[w],p:20,m:'',by:U,on:D,from:D,to:''};ed.b0=ed.by||U;ed.o0=ed.on||D;sh()}
+/* 창이 열렸을 때 뒤로 가기는 창만 닫음 */
+let hs=0;function hp(){if(!hs){hs=1;history.pushState({s:1},'')}}
+function cl(){ed=null;G('S').innerHTML='';if(hs){hs=0;history.back()}}
+addEventListener('popstate',()=>{if(hs){hs=0;ed=null;G('S').innerHTML=''}});
 function kp(){['n','s','e'].forEach(k=>{const f=G('f_'+k);if(f)ed[k]=f.value})}
-function sh(){
+function sh(){hp();
  const b=(t,on,f)=>`<button type="button" class="${on?'on':''}" onclick="kp();${f};er='';sh()">${t}</button>`,hw=ed.by,od=new Date(ed.o0+'T00:00'),ol=(od.getMonth()+1)+'/'+od.getDate()+' '+DW[od.getDay()];
  G('S').innerHTML=`<div class="sh" onclick="if(event.target===this)cl()"><form onsubmit="sv();return false"><h2>${!ed.id?(hw?BY[ed.by]+' 내기':'일정 넣기'):'고치기'}</h2>
 <div class="seg">${b('숙제 · 미션',hw,'ed.by=ed.b0;ed.p=ed.p||20')}${b('방과후 · 일정',!hw,"ed.by=''")}</div>
@@ -227,11 +235,11 @@ ${er?`<div class="er" role="alert">${er}</div>`:''}
 <div class="act">${!ed.id?'':`<button type="button" class="btn del" onclick="rm()">${ed.del?'정말 삭제':'삭제'}</button>`}<button class="btn">저장</button></div></form></div>`}
 /* 포인트: 누적은 레벨, 사용 가능은 쓸 수 있는 만큼 */
 function pt(k){pk=k;pe='';ps()}
-function ps(){const k=pk,dad=U==='dad',l=(UU[k]||{l:[]}).l;G('S').innerHTML=`<div class="sh" onclick="if(event.target===this)cl()"><form onsubmit="pu();return false"><h2>${H(NM[k])} 포인트</h2><div class="f2 pn"><div>사용 가능<b>${cm(bal(k))}</b></div><div>누적<b>${cm(stars(k))}</b></div></div>${dad?`<label for="p_p">사용할 포인트</label><input id="p_p" type="number" inputmode="numeric" min="1" placeholder="예: 100"><label for="p_m">어디에 썼나요</label><input id="p_m" maxlength="40" autocomplete="off" placeholder="예: 간식 고르기">${pe?`<div class="er" role="alert">${pe}</div>`:''}<div class="act"><button class="btn">사용 처리</button></div>`:''}<label>사용 기록</label>${l.map(z=>`<div class="ph"><span>${+z.d.slice(5,7)}/${+z.d.slice(8)} ${H(z.m||'포인트 사용')}</span><b>-${cm(z.p)}</b>${dad?`<button type="button" onclick="send({t:'unuse',kid:'${k}',id:'${z.id}'});pe='';ps()">취소</button>`:''}</div>`).join('')||'<p class="nt">아직 사용한 포인트가 없어요</p>'}</form></div>`}
-function pu(){if(U!=='dad')return;const p=Math.floor(+G('p_p').value),m=G('p_m').value.trim();if(!(p>0)){pe='사용할 포인트를 적어 주세요';return ps()}if(p>bal(pk)){pe='사용 가능한 포인트보다 많아요';return ps()}pe='';send({t:'use',kid:pk,id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),p,m,date:iso(now)});ps()}
+function ps(v={p:'',m:''}){hp();const k=pk,dad=U==='dad',l=(UU[k]||{l:[]}).l;G('S').innerHTML=`<div class="sh" onclick="if(event.target===this)cl()"><form onsubmit="pu();return false"><h2>${H(NM[k])} 포인트</h2><div class="f2 pn"><div>사용 가능<b>${cm(bal(k))}</b></div><div>누적<b>${cm(stars(k))}</b></div></div>${dad?`<label for="p_p">사용할 포인트</label><input id="p_p" type="number" inputmode="numeric" min="1" value="${H(v.p)}" placeholder="예: 100"><label for="p_m">어디에 썼나요</label><input id="p_m" maxlength="40" autocomplete="off" value="${H(v.m)}" placeholder="예: 간식 고르기">${pe?`<div class="er" role="alert">${pe}</div>`:''}<div class="act"><button class="btn">사용 처리</button></div>`:''}<label>사용 기록</label>${l.map(z=>`<div class="ph"><span>${+z.d.slice(5,7)}/${+z.d.slice(8)} ${H(z.m||'포인트 사용')}</span><b>-${cm(z.p)}</b>${dad?`<button type="button" onclick="if(confirm('사용 기록을 취소할까요?')){send({t:'unuse',kid:'${k}',id:'${z.id}'});pe='';ps()}">취소</button>`:''}</div>`).join('')||'<p class="nt">아직 사용한 포인트가 없어요</p>'}</form></div>`}
+function pu(){if(U!=='dad')return;const p=Math.floor(+G('p_p').value),m=G('p_m').value.trim(),v={p:G('p_p').value,m};if(!(p>0)){pe='사용할 포인트를 적어 주세요';return ps(v)}if(p>bal(pk)){pe='사용 가능한 포인트보다 많아요';return ps(v)}pe='';send({t:'use',kid:pk,id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),p,m,date:iso(now)});ps()}
 function rm(){if(!ed.del){kp();ed.del=1;er=ed.on?'한 번 더 누르면 지워져요':'한 번 더 누르면 오늘부터 나오지 않아요';return sh()}const id=ed.id;cl();send({t:'del',id,date:iso(now)})}
 function sv(){
- kp();er=!ed.n.trim()?(ed.by?'무엇을 할지 적어 주세요':'이름을 적어 주세요'):!ed.on&&!ed.d.length?'요일을 하나 이상 골라 주세요':!ed.by&&!ed.s?'시작 시간을 넣어 주세요':!ed.by&&ed.e&&ed.e<=ed.s?'끝나는 시간이 시작보다 늦어야 해요':'';
+ kp();er=!ed.n.trim()?(ed.by?'무엇을 할지 적어 주세요':'이름을 적어 주세요'):!ed.on&&!ed.d.length?'요일을 하나 이상 골라 주세요':!ed.by&&!ed.s?'시작 시간을 넣어 주세요':!ed.by&&ed.e&&ed.e<=ed.s?'끝나는 시간이 시작보다 늦어야 해요':!inP(ed.on||ed.o0)?'12월 28일부터 2월 28일 사이의 날을 골라 주세요':'';
  if(er)return sh();
  const o=L.find(x=>x.id===ed.id),x={id:ed.id||'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),who:ed.who,n:ed.n.trim(),s:ed.by?'':ed.s,e:ed.by?'':ed.e,d:ed.d,by:ed.by,p:ed.by?ed.p:0,m:ed.by||(o&&(o.s!==ed.s||o.e!==ed.e))?'':ed.m,on:ed.on,from:ed.from||iso(now),to:ed.to||''};
  cl();send({t:'save',x})}

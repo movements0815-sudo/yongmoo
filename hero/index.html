@@ -106,10 +106,15 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .wkn{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 0;font-weight:700;font-size:17px}.wkn span{min-width:110px;text-align:center}.wkn button{width:46px;height:42px;border-radius:12px;background:#fff;font-size:24px;line-height:1;font-weight:700}.wkn+.wk{margin-top:12px}.wait small{display:block;font-size:14px;font-weight:500}
 .ms{text-align:center;padding:30vh 0 0}.ms p{margin:10px 0 20px;color:var(--mut)}#T{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));margin:0 auto;max-width:420px;background:#1b1235;color:#fff;border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;font-size:16px;z-index:30}
 #T[hidden]{display:none}
+.who{display:flex;gap:4px;background:#e1e6ef;border-radius:14px;padding:4px;margin-bottom:14px}.who button{flex:1;border-radius:11px;padding:9px 0;font-weight:700;color:var(--mut)}.who .on{background:#fff;color:var(--d)}
+.pick{padding-top:24vh}.pick div{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pick button{background:var(--c);color:#fff;border-radius:20px;padding:34px 0;font-size:26px;font-weight:800}
 </style></head><body><div id="A"></div><div class="nav" id="N"></div><div id="S"></div><div id="F" onclick="fe()" hidden></div><div id="T" role="status" hidden></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz7gylIO1SKkPzlxg0LB35qd5OvMVQXgPBomK-1Mej9iy8EHNxo6GXX7vv-Aa-ACGoD_A/exec';
-const K=new URLSearchParams(location.search).get('k')||'',CK0='hero_'+K.slice(0,8);
+/* 부모님 링크는 ?p=아빠열쇠.엄마열쇠 — 한 번 고르면 이 휴대폰이 기억함 */
+const Q=new URLSearchParams(location.search),PK=(Q.get('p')||'').split('.'),PL=PK.length===2,WK='hero_who';
+let WHO='';if(PL)try{WHO=localStorage.getItem(WK)||''}catch(e){}if(WHO!=='dad'&&WHO!=='mom')WHO='';
+const K=PL?(WHO?PK[WHO==='mom'?1:0]:''):Q.get('k')||'',CK0='hero_'+K.slice(0,8);
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg>';
 const TWO=['h1','h2'],DW='일월화수목금토',WO=[1,2,3,4,5,6,0],BY={dad:'아빠 숙제',mom:'엄마 숙제'};
 const SKY=['linear-gradient(#1d8df0,#6fd0ff 55%,#d9f6ff 85%)','linear-gradient(#2b0f3f,#8e1f45 50%,#ff7a2f 85%)','linear-gradient(#2f6fd6,#86c5f7 50%,#e6f6ff 85%)','linear-gradient(#120b3a,#3a2390 50%,#b04bc8 90%)'];
@@ -156,7 +161,7 @@ function put(o,V){const T=V.st;
 function calc(){if(!S)return;const V=JSON.parse(JSON.stringify({items:S.items,st:S.st,use:S.use||{}}));QU.forEach(o=>put(o,V));L=V.items;ST=V.st;UU=V.use;NM=S.nm;U=S.me}
 const keep=()=>{try{localStorage.setItem(CK0,JSON.stringify({S,QU}))}catch(e){}};
 function send(o){QU.push(o);keep();calc();R();sync()}
-async function sync(){if(busy||bad)return;busy=true;clearTimeout(tmr);const ops=QU.slice(0,40),c=new AbortController,t=setTimeout(()=>c.abort(),25000);
+async function sync(){if(busy||bad||!K)return;busy=true;clearTimeout(tmr);const ops=QU.slice(0,40),c=new AbortController,t=setTimeout(()=>c.abort(),25000);
  try{const r=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:K,ops}),signal:c.signal}),j=await r.json();
   if(j.err==='key'){bad='key'}else if(j.err)throw 0;else{S=j;QU=QU.slice(ops.length);fail=0;keep();if(j.bad)toast('저장하지 못한 것이 있어요. 다시 확인해 주세요')}}catch(e){fail++}
  clearTimeout(t);busy=false;calc();R();if(!bad&&(QU.length||!S))tmr=setTimeout(sync,fail?Math.min(30000,2500*fail):30)}
@@ -186,15 +191,19 @@ function fe(){clearTimeout(FT);G('F').hidden=true}
 function tg(i){const k=U,x=L.find(x=>x.id===i),D=HW(k,TD);day=TD;const q=key(k,x);if(!x||ss(q)==='a')return;const n=D.length,c=D.filter(x=>ss(key(k,x))).length,on=!ss(q);send({t:'mark',kid:k,date:iso(now),id:i,on});if(on)fight(k,1-c/n,1-(c+1)/n,x.p)}
 function pa(){
  const dad=U==='dad',wn=['지난주','이번 주','다음 주'][wo+1]||(()=>{const t=dn(1);return (t.getMonth()+1)+'월 '+t.getDate()+'일 주'})();
- let h=`<div class="top"><div><h1>${tab==='week'?'일주일 시간표':dad?'아빠 화면':'엄마 화면'}</h1><div class="dt">${tab==='week'?'누르면 바로 고칠 수 있어요':ds(day)}</div></div><button class="btn" onclick="op('')">+ 숙제 내기</button></div><div class="wkn"><button aria-label="앞 주" onclick="wo--;R()">‹</button><span>${wn}</span><button aria-label="다음 주" onclick="wo++;R()">›</button></div>`;
+ let h=sw()+`<div class="top"><div><h1>${tab==='week'?'일주일 시간표':dad?'아빠 화면':'엄마 화면'}</h1><div class="dt">${tab==='week'?'누르면 바로 고칠 수 있어요':ds(day)}</div></div><button class="btn" onclick="op('')">+ 숙제 내기</button></div><div class="wkn"><button aria-label="앞 주" onclick="wo--;R()">‹</button><span>${wn}</span><button aria-label="다음 주" onclick="wo++;R()">›</button></div>`;
  if(tab==='week')return h+'<div class="wk"><div></div>'+TWO.map(k=>`<div class="h">${H(NM[k])}</div>`).join('')+WO.map(d=>`<div class="dn ${!wo&&d===TD?'td':''}">${DW[d]}</div>`+TWO.map(k=>'<div class="cell">'+(SC(k,d).map(x=>`<button class="it jh_" onclick="op('${x.id}')"><small>${rg(x)}</small>${H(x.n)}</button>`).join('')||`<div class="it no">${hd(d)||'수업 없음'}</div>`)+'</div>').join('')).join('')+'</div>';
  const W=wait();h+=strip();
  if(W.length&&dad){const o=W.filter(z=>z.date!==iso(dn(day))).length;h+=`<div class="wait"><span>확인을 기다려요 ${W.length}개${o?`<small>다른 날 숙제 ${o}개 포함</small>`:''}</span><button class="btn" onclick="ok()">모두 확인</button></div>`}
  const sec=(t,F,z)=>`<h2>${t}</h2><div class="two g">`+TWO.map(k=>`<div class="col"><h3>${face(k)}${z?`<button class="pb" aria-label="포인트 보기" onclick="pt('${k}')">${cm(bal(k))}</button>`:''}</h3>`+(F(k,day).map(x=>{const s=ss(key(k,x)),w=s==='a'?'확인함':s==='p'?'확인 전':'아직';return`<div class="it jh_"><button class="nm" onclick="op('${x.id}')">${z?'':'<small>'+rg(x)+'</small>'}${H(x.n)}${z?'<small>'+BY[x.by]+'</small>':''}</button>${!z?'':dad?`<button class="st ${s}" aria-label="${w}" onclick="tp('${k}','${x.id}')">${CK}</button>`:`<span class="st ${s}" role="img" aria-label="${w}">${CK}</span>`}</div>`}).join('')||`<div class="it no">${!z&&hd(day)||'없음'}</div>`)+'</div>').join('')+'</div>';
  return h+sec('방과후 · 일정',SC,0)+sec('숙제 · 미션',HW,1)}
 const wait=()=>Object.keys(ST).filter(q=>ST[q]==='p').map(q=>{const a=q.split('_');return{kid:a[0],date:a[1],id:a[2]}}).filter(z=>L.some(x=>x.id===z.id));
+/* 부모님 링크: 아빠·엄마 고르기 */
+function who(w){if(w===WHO)return;if(QU.length)return toast('저장하고 있어요. 잠시 뒤에 다시 눌러 주세요');try{localStorage.setItem(WK,w)}catch(e){return toast('이 브라우저에서는 고를 수 없어요. 다른 브라우저로 열어 주세요')}location.reload()}
+const sw=()=>PL?`<div class="who" role="group" aria-label="누가 쓰나요">${[['dad','아빠'],['mom','엄마']].map(a=>`<button class="${WHO===a[0]?'on':''}" aria-pressed="${WHO===a[0]}" onclick="who('${a[0]}')">${a[1]}</button>`).join('')}</div>`:'';
 function R(){
  clock();note();
+ if(PL&&!WHO&&!bad){document.title='부모님 화면';document.body.className='pa';G('A').className='w';const h='<div class="ms pick"><h1>누구세요?</h1><p>한 번 고르면 다음부터 바로 열려요</p><div><button onclick="who(\'dad\')">아빠</button><button onclick="who(\'mom\')">엄마</button></div></div>';if(h!==HT)G('A').innerHTML=HT=h;return}
  if(bad||!S){G('N').innerHTML='';document.body.className='pa';G('A').className='w';G('A').innerHTML=HT=bad?'<div class="ms"><h1>링크를 다시 확인해 주세요</h1><p>주소 끝까지 그대로 눌러야 열려요</p></div>':fail>1?'<div class="ms"><h1>아직 연결되지 않아요</h1><p>인터넷을 확인하고 다시 눌러 주세요</p><button class="btn" onclick="fail=0;R();sync()">다시 열기</button></div>':'<div class="ms"><h1>불러오고 있어요</h1></div>';return}
  document.body.className=PA()?'pa':'gm';G('A').className=PA()?'w':'';document.title=PA()?(U==='dad'?'아빠':'엄마')+' 화면':NM[U]+' 히어로';
  const h=PA()?pa():kid();if(h!==HT){HT=h;G('A').innerHTML=h}
@@ -227,7 +236,7 @@ function sv(){
  const o=L.find(x=>x.id===ed.id),x={id:ed.id||'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),who:ed.who,n:ed.n.trim(),s:ed.by?'':ed.s,e:ed.by?'':ed.e,d:ed.d,by:ed.by,p:ed.by?ed.p:0,m:ed.by||(o&&(o.s!==ed.s||o.e!==ed.e))?'':ed.m,on:ed.on,from:ed.from||iso(now),to:ed.to||''};
  cl();send({t:'save',x})}
 try{const c=JSON.parse(localStorage.getItem(CK0)||'null');if(c){S=c.S;QU=c.QU||[];calc()}}catch(e){}
-if(!/^[a-z0-9]{10,40}$/.test(K))bad='key';
+if(!(PL?PK:[K]).every(k=>/^[a-z0-9]{10,40}$/.test(k)))bad='key';
 R();sync();
 setInterval(()=>{if(!document.hidden)R()},20000);setInterval(()=>{if(!document.hidden)sync()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){R();sync()}});addEventListener('online',sync);

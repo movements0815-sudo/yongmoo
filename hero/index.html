@@ -157,7 +157,7 @@ const SC=(k,d)=>of(k,d).filter(x=>!x.by),HW=(k,d)=>of(k,d).filter(x=>x.by);
 const stars=k=>Object.keys(ST).reduce((s,q)=>s+(q.startsWith(k+'_')&&ST[q][0]==='a'?+ST[q].slice(1)||0:0),(S.star||{})[k]||0);
 const used=k=>{const u=UU[k];return u?u.old+u.l.reduce((s,z)=>s+z.p,0):0},bal=k=>stars(k)-used(k),cm=n=>n.toLocaleString('ko-KR')+'P';
 const left=w=>w<60?w+'분':Math.floor(w/60)+'시간'+(w%60?' '+w%60+'분':'');
-const strip=()=>'<div class="days">'+WO.map(d=>`<button class="${d===day?'on':''} ${!wo&&d===TD?'td':''}" onclick="day=${d};R()">${DW[d]}<small ${hd(d)?'class="hd"':''}>${dn(d).getDate()}</small></button>`).join('')+'</div>';
+const strip=()=>'<div class="days">'+WO.map(d=>`<button class="${d===day?'on':''} ${!wo&&d===TD?'td':''}" onclick="mv(${d},wo)">${DW[d]}<small ${hd(d)?'class="hd"':''}>${dn(d).getDate()}</small></button>`).join('')+'</div>';
 /* 저장: 화면은 바로 바꾸고, 보내기는 뒤에서 */
 function put(o,V){const T=V.st;
  if(o.t==='mark'){const q=o.kid+'_'+o.date+'_'+o.id;if((T[q]||'')[0]==='a')return;o.on?T[q]='p':delete T[q]}
@@ -197,12 +197,12 @@ function kid(){
  return h+(D.map(x=>mi(k,x,DD)).join('')||`<div class="gc"><div class="n">${PE(DD)||'미션이 없는 날이에요<small>푹 쉬어요</small>'}</div></div>`)+(yl.length?'<h2 class="o yh">어제 깜빡한 미션</h2><p class="nx">어제 했다면 오늘까지 누를 수 있어요</p>'+yl.map(x=>mi(k,x,Y.D)).join(''):'')+'</div></div></div>'}
 /* 완료를 누르면 영웅이 보스를 공격 */
 let FT=0;
-function fight(k,a,z,p,w,t){const b=BO(w),f=G('F'),l=z===0;clearTimeout(FT);f.className=(l?'last ':'')+'s'+b;f.style.backgroundImage=`url(${IM['bg'+b]}),${SKY[b]}`;f.style.backgroundSize='auto 78%,cover';f.innerHTML=`<div class="bx"><div class="fp o">${BN[b]}<div class="br"><i style="--a:${a};--b:${z}"></i></div></div><img class="fb" src="${IM['boss'+b]}" alt=""><img class="fh" src="${IM[k+'_k']}" alt=""><div class="fx o">퍽!</div><div class="fw o">${l?'<b class="o">승리!</b>'+t+' 미션을 모두 했어요':'공격 성공!'}<br>아빠가 확인하면 ${p}P</div></div>`;f.hidden=false;if(l){const im=f.querySelector(".fh");setTimeout(()=>{im.src=IM[k+"_s"];im.classList.add("up")},960)}FT=setTimeout(fe,l?3600:2400)}
-function fe(){clearTimeout(FT);G('F').hidden=true}
+function fight(k,a,z,p,w,t){const b=BO(w),f=G('F'),l=z===0;clearTimeout(FT);f.className=(l?'last ':'')+'s'+b;f.style.backgroundImage=`url(${IM['bg'+b]}),${SKY[b]}`;f.style.backgroundSize='auto 78%,cover';f.innerHTML=`<div class="bx"><div class="fp o">${BN[b]}<div class="br"><i style="--a:${a};--b:${z}"></i></div></div><img class="fb" src="${IM['boss'+b]}" alt=""><img class="fh" src="${IM[k+'_k']}" alt=""><div class="fx o">퍽!</div><div class="fw o">${l?'<b class="o">승리!</b>'+t+' 미션을 모두 했어요':'공격 성공!'}<br>아빠가 확인하면 ${p}P</div></div>`;f.hidden=false;hp();if(l){const im=f.querySelector(".fh");setTimeout(()=>{im.src=IM[k+"_s"];im.classList.add("up")},960)}FT=setTimeout(fe,l?3600:2400)}
+function fe(){cl()}
 function tg(i,D){clock();const k=U,Y=yd(),t=D===iso(now),x=L.find(x=>x.id===i);if(!x||(!t&&D!==Y.D))return R();const w=t?TD:Y.w,l=HD_(k,D,w),q=key(k,x,D);if(ss(q)==='a')return;const n=l.length,c=l.filter(x=>ss(key(k,x,D))).length,on=!ss(q);if(!on&&!confirm('완료를 취소할까요?'))return;send({t:'mark',kid:k,date:D,id:i,on});if(on)fight(k,1-c/n,1-(c+1)/n,x.p,w,t?'오늘':'어제')}
 function pa(){
  const dad=U==='dad',wn=['지난주','이번 주','다음 주'][wo+1]||(()=>{const t=dn(1);return (t.getMonth()+1)+'월 '+t.getDate()+'일 주'})();
- let h=sw()+`<div class="top"><div><h1>${tab==='week'?'일주일 시간표':dad?'아빠 화면':'엄마 화면'}</h1><div class="dt">${tab==='week'?'누르면 바로 고칠 수 있어요':ds(day)}</div></div><button class="btn" onclick="op('')">+ 숙제 내기</button></div><div class="wkn"><button aria-label="앞 주" ${iso(dn(1))<=P0?'disabled':''} onclick="wo--;R()">‹</button><span>${wn}</span><button aria-label="다음 주" ${iso(dn(0))>=P1?'disabled':''} onclick="wo++;R()">›</button></div>`;
+ let h=sw()+`<div class="top"><div><h1>${tab==='week'?'일주일 시간표':dad?'아빠 화면':'엄마 화면'}</h1><div class="dt">${tab==='week'?'누르면 바로 고칠 수 있어요':ds(day)}</div></div><button class="btn" onclick="op('')">+ 숙제 내기</button></div><div class="wkn"><button aria-label="앞 주" ${iso(dn(1))<=P0?'disabled':''} onclick="mv(day,wo-1)">‹</button><span>${wn}</span><button aria-label="다음 주" ${iso(dn(0))>=P1?'disabled':''} onclick="mv(day,wo+1)">›</button></div>`;
  if(tab==='week')return h+'<div class="wk"><div></div>'+TWO.map(k=>`<div class="h">${H(NM[k])}</div>`).join('')+WO.map(d=>`<div class="dn ${!wo&&d===TD?'td':''}">${DW[d]}</div>`+TWO.map(k=>'<div class="cell">'+(SC(k,d).map(x=>`<button class="it jh_" onclick="op('${x.id}',${d})"><small>${rg(x)}</small>${H(x.n)}</button>`).join('')||`<div class="it no">${hd(d)||'수업 없음'}</div>`)+'</div>').join('')).join('')+'</div>';
  const W=wait();h+=strip();
  if(W.length&&dad){const o=W.filter(z=>z.date!==iso(dn(day))).length;h+=`<div class="wait"><span>확인을 기다려요 ${W.length}개${o?`<small>다른 날 숙제 ${o}개 포함</small>`:''}</span><button class="btn" onclick="wl()">확인하기</button></div>`}
@@ -218,7 +218,7 @@ function R(){
  if(bad||!S){G('N').innerHTML='';document.body.className='pa';G('A').className='w';G('A').innerHTML=HT=bad?'<div class="ms"><h1>링크를 다시 확인해 주세요</h1><p>주소 끝까지 그대로 눌러야 열려요</p></div>':fail>1?'<div class="ms"><h1>아직 연결되지 않아요</h1><p>인터넷을 확인하고 다시 눌러 주세요</p><button class="btn" onclick="fail=0;R();sync()">다시 열기</button></div>':'<div class="ms"><h1>불러오고 있어요</h1></div>';return}
  document.body.className=PA()?'pa':'gm';G('A').className=PA()?'w':'';document.title=PA()?(U==='dad'?'아빠':'엄마')+' 화면':NM[U]+' 히어로';
  const h=PA()?pa():kid();if(h!==HT){HT=h;G('A').innerHTML=h}
- const n=[['today','오늘'],['week','일주일']].map(a=>`<button class="${tab===a[0]?'on':''}" onclick="tab='${a[0]}';day=TD;wo=0;R();scrollTo(0,0)">${a[1]}</button>`).join('');if(G('N').innerHTML!==n)G('N').innerHTML=n}
+ const n=[['today','오늘'],['week','일주일']].map(a=>`<button class="${tab===a[0]?'on':''}" onclick="tb('${a[0]}')">${a[1]}</button>`).join('');if(G('N').innerHTML!==n)G('N').innerHTML=n}
 function tp(k,i){if(U!=='dad'||(ss(key(k,{id:i}))==='a'&&!confirm('확인을 취소할까요? 받은 포인트도 빠져요')))return;send({t:'ok',on:ss(key(k,{id:i}))!=='a',l:[{kid:k,date:iso(dn(day)),id:i}]})}
 /* 확인할 숙제 목록. 화면에 보인 것만 확인함 */
 let WQ=[];
@@ -226,10 +226,18 @@ function wl(){WQ=wait().sort((a,b)=>a.date.localeCompare(b.date)||a.kid.localeCo
  G('S').innerHTML=`<div class="sh" onclick="if(event.target===this)cl()"><form onsubmit="ok(WQ);return false"><h2>확인할 숙제 <span>${WQ.length}개</span></h2>${WQ.map((z,i)=>{const x=L.find(x=>x.id===z.id),t=new Date(z.date+'T00:00');return`<div class="ph"><span><b class="wn2">${H(x.n)}</b>${H(NM[z.kid])} · ${t.getMonth()+1}/${t.getDate()} ${DW[t.getDay()]} · ${x.p}P</span><button type="button" onclick="ok([WQ[${i}]])">확인</button></div>`}).join('')}<div class="act"><button type="button" class="btn del" onclick="cl()">닫기</button><button class="btn">모두 확인</button></div></form></div>`}
 function ok(l){if(U!=='dad'||!l.length)return;send({t:'ok',on:true,l});wl()}
 function op(i,w=day){const x=L.find(x=>x.id===i),D=iso(dn(w));er='';ed=x?{...x,d:[...x.d]}:{id:'',who:'all',n:'',s:'',e:'',d:[w],p:20,m:'',by:U,on:D,from:D,to:''};ed.b0=ed.by||U;ed.o0=ed.on||D;sh()}
-/* 창이 열렸을 때 뒤로 가기는 창만 닫음 */
-let hs=0;function hp(){if(!hs){hs=1;history.pushState({s:1},'')}}
-function cl(){ed=null;G('S').innerHTML='';if(hs){hs=0;history.back()}}
-addEventListener('popstate',()=>{if(hs){hs=0;ed=null;G('S').innerHTML=''}});
+/* 뒤로 가기는 바로 전 단계로: 창·공격 장면 닫기 → 옮긴 날짜에서 오늘로 → 일주일에서 오늘 탭으로 → 나가기
+   n 쌓인 단계 수, m 날짜를 옮긴 상태, o 창이 열린 상태 */
+let CU={n:0,tab:'today',day:null,wo:0,m:0,o:0};
+const push=z=>{CU={...CU,...z,n:CU.n+1};history.pushState(CU,'')},swap=z=>{CU={...CU,...z};history.replaceState(CU,'')};
+function hp(){if(!CU.o)push({o:1})}
+function shut(){ed=null;G('S').innerHTML='';clearTimeout(FT);G('F').hidden=true}
+function cl(){shut();if(CU.o)history.back()}
+function use(z){const t=tab;CU=z;tab=z.tab;day=z.m?z.day:TD;wo=z.m?z.wo:0;R();if(t!==tab)scrollTo(0,0)}
+function mv(d,w){if(d===TD&&!w){if(CU.m)return history.back()}else(CU.m?swap:push)({day:d,wo:w,m:1});day=d;wo=w;R()}
+function tb(t){if(t==='today'){if(CU.n)return history.go(-CU.n)}else if(CU.tab==='week'){if(CU.m)return history.back()}else{(CU.m?swap:push)({tab:t,day:null,wo:0,m:0});tab=t;day=TD;wo=0;R()}scrollTo(0,0)}
+history.scrollRestoration='manual';
+addEventListener('popstate',e=>{shut();use(e.state&&e.state.tab?e.state:{n:0,tab:'today',day:null,wo:0,m:0,o:0})});
 function kp(){['n','s','e'].forEach(k=>{const f=G('f_'+k);if(f)ed[k]=f.value})}
 /* 하루만일 때 요일을 누르면 그 요일 반복으로 바뀜 */
 function wd(d){if(ed.on){ed.on='';ed.d=[d]}else ed.d=ed.d.includes(d)?ed.d.filter(z=>z!==d):[...ed.d,d]}
@@ -259,6 +267,7 @@ function sv(){
  cl();send({t:'save',x})}
 try{const c=JSON.parse(localStorage.getItem(CK0)||'null');if(c){S=c.S;QU=c.QU||[];calc()}}catch(e){}
 if(!(PL?PK:[K]).every(k=>/^[a-z0-9]{10,40}$/.test(k)))bad='key';
+{const z=history.state;if(z&&z.tab){CU={...z,o:0};history.replaceState(CU,'');tab=CU.tab;if(CU.m){day=CU.day;wo=CU.wo}}}
 R();sync();
 setInterval(()=>{if(!document.hidden)R()},20000);setInterval(()=>{if(!document.hidden)sync()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){R();sync()}});addEventListener('online',sync);

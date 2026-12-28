@@ -110,6 +110,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 button.st{position:relative}button.st::after{content:"";position:absolute;inset:-11px}.wkn button:disabled{opacity:.3;cursor:default}
 @media(max-width:374px){.lg{font-size:33px}.sr{font-size:20px}.bh{width:140px;font-size:16px}.hx .br{width:70px}.col{padding:9px}.fc img{width:28px;height:28px}.fc{gap:4px}.pb{padding:5px 6px;font-size:14px}.col .it{padding:8px 7px}.nm{overflow-wrap:anywhere}.gc{gap:8px}.gb{min-width:78px;padding:0 6px 5px}}
 .yh{margin-top:22px!important}.wn2{display:block;font-size:18px}.act .del[onclick="cl()"]{background:#f1f4f9;color:var(--ink)}
+.wh{margin:9px 2px 0}.dw{gap:5px}
 .nav:empty{display:none}
 .pick{padding-top:24vh}.pick div{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pick button{background:var(--c);color:#fff;border-radius:20px;padding:34px 0;font-size:26px;font-weight:800}
 </style></head><body><div id="A"></div><div class="nav" id="N"></div><div id="S"></div><div id="F" onclick="fe()" hidden></div><div id="T" role="status" hidden></div>
@@ -230,6 +231,8 @@ let hs=0;function hp(){if(!hs){hs=1;history.pushState({s:1},'')}}
 function cl(){ed=null;G('S').innerHTML='';if(hs){hs=0;history.back()}}
 addEventListener('popstate',()=>{if(hs){hs=0;ed=null;G('S').innerHTML=''}});
 function kp(){['n','s','e'].forEach(k=>{const f=G('f_'+k);if(f)ed[k]=f.value})}
+/* 하루만일 때 요일을 누르면 그 요일 반복으로 바뀜 */
+function wd(d){if(ed.on){ed.on='';ed.d=[d]}else ed.d=ed.d.includes(d)?ed.d.filter(z=>z!==d):[...ed.d,d]}
 function sh(){hp();
  const b=(t,on,f)=>`<button type="button" class="${on?'on':''}" onclick="kp();${f};er='';sh()">${t}</button>`,hw=ed.by,od=new Date(ed.o0+'T00:00'),ol=(od.getMonth()+1)+'/'+od.getDate()+' '+DW[od.getDay()];
  G('S').innerHTML=`<div class="sh" onclick="if(event.target===this)cl()"><form onsubmit="sv();return false"><h2>${!ed.id?(hw?BY[ed.by]+' 내기':'일정 넣기'):'고치기'}</h2>
@@ -237,8 +240,10 @@ function sh(){hp();
 <label for="f_n">${hw?'무엇을 할까요':'이름'}</label><input id="f_n" maxlength="60" autocomplete="off" value="${H(ed.n)}" placeholder="${hw?'예: 받아쓰기 3급':'예: 피아노'}">
 <label>누구</label><div class="seg">${TWO.map(k=>b(H(NM[k]),ed.who===k,`ed.who='${k}'`)).join('')}${b('둘 다',ed.who==='all',"ed.who='all'")}</div>
 ${hw?'':`<div class="f2"><div><label for="f_s">시작</label><input id="f_s" type="time" value="${ed.s}"></div><div><label for="f_e">끝</label><input id="f_e" type="time" value="${ed.e}"></div></div>`}
-<label>언제</label><div class="seg">${b('하루만 ('+ol+')',ed.on,'ed.on=ed.o0')}${b('매주 반복',!ed.on,"ed.on=''")}</div>
-${ed.on?'':`<div class="seg sub">${WO.map(d=>b(DW[d],ed.d.includes(d),`ed.d=ed.d.includes(${d})?ed.d.filter(z=>z!==${d}):[...ed.d,${d}]`)).join('')}</div>`}
+<label>언제</label><div class="seg">${b('하루만 ('+ol+')',ed.on,'ed.on=ed.o0')}${b('요일마다 반복',!ed.on,"ed.on=''")}</div>
+<div class="seg sub dw">${WO.map(d=>b(DW[d],!ed.on&&ed.d.includes(d),`wd(${d})`)).join('')}</div>
+<div class="seg sub">${[['평일마다',[1,2,3,4,5]],['주말마다',[6,0]],['매일',WO]].map(a=>b(a[0],!ed.on&&ed.d.length===a[1].length&&a[1].every(d=>ed.d.includes(d)),`ed.on='';ed.d=[${a[1]}]`)).join('')}</div>
+<p class="nt wh" role="status">${ed.on?'요일을 누르면 매주 반복돼요':ed.d.length?'매주 '+WO.filter(d=>ed.d.includes(d)).map(d=>DW[d]).join('·')+'요일에 반복, '+(e=>+e.slice(5,7)+'월 '+ +e.slice(8)+'일까지')(ed.to&&ed.to<P1?ed.to:P1):'반복할 요일을 골라 주세요'}</p>
 ${hw?`<label>포인트</label><div class="seg">${[10,20,30,50].map(p=>b(p+'P',ed.p===p,'ed.p='+p)).join('')}</div>`:''}
 ${er?`<div class="er" role="alert">${er}</div>`:''}
 <div class="act">${!ed.id?'':`<button type="button" class="btn del" onclick="rm()">${ed.del?'정말 삭제':'삭제'}</button>`}<button class="btn">저장</button></div></form></div>`}

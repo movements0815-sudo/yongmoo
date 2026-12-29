@@ -14,6 +14,15 @@
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
   .wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
           font: 700 17px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #fff; }
+  .gate { position: fixed; inset: 0; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; text-align: center; word-break: keep-all; background: #040914; color: #fff;
+          font: 17px/1.7 "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; overflow: auto; }
+  .gate[hidden] { display: none; }
+  .gate h1 { margin: 0 0 8px; font-size: 25px; line-height: 1.4; }
+  .gate p { margin: 0 0 24px; color: #c3cde0; }
+  .gate a, .gate button { box-sizing: border-box; width: 100%; max-width: 360px; min-height: 60px; border-radius: 14px; font: 700 19px/1.3 inherit; font-family: inherit; }
+  .gate a { display: flex; align-items: center; justify-content: center; background: #e11d2a; color: #fff; text-decoration: none; }
+  .gate button { margin-top: 12px; min-height: 52px; font-size: 16px; background: none; border: 1px solid #3a4a68; color: #dbe3f1; }
 </style>
 <script>
   /* 카카오톡 안 브라우저는 감싼 구글 화면을 막음 → 휴대폰 기본 브라우저로 넘겨서 엶 */
@@ -36,6 +45,12 @@
 </head>
 <body>
 <div class="wait">여는 중…</div>
+<div class="gate" id="gate" hidden>
+  <h1>크롬으로 열어 주세요</h1>
+  <p>갤러리 사진을 바로 고를 수 있어요.<br>처음 한 번만 로그인하면 돼요.</p>
+  <a id="chrome" href="#">크롬으로 열기</a>
+  <button type="button" id="here">그냥 여기서 쓰기</button>
+</div>
 <iframe id="app" title="용무시범단 러닝리그" allow="clipboard-write; clipboard-read; fullscreen; screen-wake-lock; autoplay; camera" allowfullscreen></iframe>
 <script>
   /* 아이폰은 안쪽 화면의 저장 칸을 지우므로 로그인 표시를 여기(github.io)에 둠. 우리가 띄운 구글 화면에만 답함 */
@@ -55,7 +70,20 @@
   var old = document.getElementById('app'), app = old.cloneNode(false);
   app.name = 'a' + Date.now() + Math.random().toString(36).slice(2);
   old.parentNode.replaceChild(app, old);
-  app.src = base + (parts ? '?' + parts : '') + location.hash;
+  function openApp() { app.src = base + (parts ? '?' + parts : '') + location.hash; }
+  /* 갤럭시의 삼성 인터넷은 사진 고르는 창에 갤러리가 없고 크롬은 바로 뜸(2026-12-30 큰사범님 휴대폰 확인) → 크롬이 아니면 먼저 물어봄 */
+  var ua = navigator.userAgent, gate = document.getElementById('gate'), here = '';
+  try { here = sessionStorage.getItem('rlhere') || ''; } catch (x) {}
+  if (/Android/i.test(ua) && !/KAKAOTALK/i.test(ua) && !here
+      && (!/Chrome\//.test(ua) || /SamsungBrowser|NAVER|; wv\)|EdgA|OPR|Whale/i.test(ua))) {
+    document.getElementById('chrome').href = 'intent://' + location.host + location.pathname + location.search
+      + '#Intent;scheme=https;package=com.android.chrome;end';
+    document.getElementById('here').onclick = function () {
+      try { sessionStorage.setItem('rlhere', '1'); } catch (x) {}
+      gate.hidden = true; openApp();
+    };
+    gate.hidden = false;
+  } else openApp();
 </script>
 </body>
 </html>

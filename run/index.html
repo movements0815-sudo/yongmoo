@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>용무시범단 러닝리그</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040914">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://ssl.gstatic.com">
+<style>
+  html, body { margin: 0; height: 100%; background: #040914; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+          font: 700 17px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #fff; }
+</style>
+<script>
+  /* 카카오톡 안 브라우저는 감싼 구글 화면을 막음 → 휴대폰 기본 브라우저로 넘겨서 엶 */
+  (function () {
+    if (!/KAKAOTALK/i.test(navigator.userAgent)) return;
+    var ext = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    location.href = ext;
+    document.addEventListener('DOMContentLoaded', function () {
+      var f = document.querySelectorAll('iframe');
+      for (var i = 0; i < f.length; i++) f[i].parentNode.removeChild(f[i]);
+      var w = document.querySelector('.wait');
+      if (!w) return;
+      w.style.cssText = 'flex-direction:column;text-align:center;line-height:1.7;padding:0 24px';
+      w.innerHTML = '<div>휴대폰 기본 브라우저에서<br>열고 있어요.</div>'
+        + '<a href="' + ext + '" style="margin-top:18px;padding:12px 22px;border-radius:12px;'
+        + 'background:#1d222b;color:#fff;text-decoration:none;font-size:15px">안 열리면 여기를 눌러 주세요</a>';
+    });
+  })();
+</script>
+</head>
+<body>
+<div class="wait">여는 중…</div>
+<iframe id="app" title="용무시범단 러닝리그" allow="clipboard-write; clipboard-read; fullscreen; screen-wake-lock; autoplay; camera" allowfullscreen></iframe>
+<script>
+  /* 아이폰은 안쪽 화면의 저장 칸을 지우므로 로그인 표시를 여기(github.io)에 둠. 우리가 띄운 구글 화면에만 답함 */
+  if (window.top === window) addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || !d.ymrl || !/^https:\/\/n-[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+    try { if (e.source.top !== window) return; } catch (x) { return; }
+    try {
+      if (d.ymrl === 'set') { if (d.t) localStorage.setItem('ymrl', String(d.t).slice(0, 300)); else localStorage.removeItem('ymrl'); }
+      if (d.ymrl === 'get') e.source.postMessage({ ymrl: 'tok', t: localStorage.getItem('ymrl') || '' }, e.origin);
+    } catch (x) {}
+  });
+  /* 구글 Apps Script 프로그램을 감싸서 위쪽 안내 띠가 안 보이게 함. 주소 뒤 ?값은 그대로 넘김 */
+  var base = 'https://script.google.com/macros/s/AKfycbxCj22fx9d-SBULecaUdy3xq3FyMyFRlLBabnD5pXT3fET3bCdWbtxEhzdGSkXwPh7J/exec', extra = '', q = location.search.replace(/^\?/, '');
+  var parts = [extra, q].filter(function (s) { return s; }).join('&');
+  /* 안쪽 화면을 열 때마다 새로 만듦: 뒤로 가기를 거듭하면 브라우저가 예전 빈 화면으로 되돌려 "여는 중…"에 멈추던 것 고침 (2026-12-24) */
+  var old = document.getElementById('app'), app = old.cloneNode(false);
+  app.name = 'a' + Date.now() + Math.random().toString(36).slice(2);
+  old.parentNode.replaceChild(app, old);
+  app.src = base + (parts ? '?' + parts : '') + location.hash;
+</script>
+</body>
+</html>

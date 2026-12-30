@@ -349,7 +349,7 @@ function wipeV(){const L=wipeL(),n=L.filter(m=>DS.has(m.id)).length,op=arm==='wi
 const VW={load,login,join,wait,look,one,cert,home:0};
 /* 삼성 인터넷의 다크 모드는 어두운 화면도 다시 칠해 지도 글씨가 뭉개짐(2026-12-30, 웹에서 끌 방법 없음). 캔버스는 안 바뀌므로 지도와 캐릭터를 캔버스에 옮겨 그림 */
 const SMB=/SamsungBrowser/i.test(navigator.userAgent),CVI=new Map();
-const CVS=()=>{if(!SMB)return;let css='';try{for(const s of document.styleSheets){let R;try{R=s.cssRules}catch(e){continue}for(const r of R)if(r.selectorText&&/\.map /.test(r.selectorText))css+=r.cssText}}catch(e){}
+const CVS=()=>{if(!SMB)return;let css='';try{for(const s of document.styleSheets){let R;try{R=s.cssRules}catch(e){continue}for(const r of R)if(r.selectorText&&/\.(map|isl|je)\b/.test(r.selectorText))css+=r.cssText}}catch(e){}
  document.querySelectorAll('#v svg.map,#v .av svg').forEach(v=>{const mp=v.classList.contains('map'),bg=mp?'':getComputedStyle(v.parentNode).backgroundColor,vb=(v.getAttribute('viewBox')||'0 0 100 100').split(/[ ,]+/).map(Number),W=mp?vb[2]:240,H=mp?vb[3]:240,c=v.cloneNode(true);c.setAttribute('width',W);c.setAttribute('height',H);
   if(mp){const t=document.createElementNS('http://www.w3.org/2000/svg','style');t.textContent=css;c.prepend(t)}
   const x=new XMLSerializer().serializeToString(c),put=im=>{if(!v.isConnected)return;const k=document.createElement('canvas');k.width=W;k.height=H;if(mp)k.className='map';else k.style.cssText='display:block;width:100%;height:100%';const l=v.getAttribute('aria-label');if(l){k.setAttribute('role','img');k.setAttribute('aria-label',l)}else k.setAttribute('aria-hidden','true');const g=k.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,W,H)}g.drawImage(im,0,0,W,H);v.replaceWith(k)};

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>용무태권도 성장여권</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5eddc">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://ssl.gstatic.com">
+<link rel="preconnect" href="https://n-bkszqzh5ugwruixtp5iuw2uwrywxg6kehfkipry-0lu-script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://n-bkszqzh5ugwruixtp5iuw2uwrywxg6kehfkipry-0lu-script.googleusercontent.com">
+<style>
+  html, body { margin: 0; height: 100%; background: #f5eddc; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+          overflow: hidden;
+          font: 700 18px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #0d3b2a; }
+  /* 여는 동안의 움직임: 여권 둥실, 비행기 한 바퀴, 도장 쿵, 구름, 길 */
+  .land { position: absolute; left: 0; bottom: 0; width: 100%; height: 150px; }
+  .show { position: relative; width: 232px; height: 232px; display: flex; align-items: center; justify-content: center; }
+  .book { position: relative; animation: bob 3s ease-in-out infinite; }
+  .book > img { display: block; }
+  .shade { position: absolute; left: 66px; bottom: 26px; width: 100px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, #0d3b2a55, #0d3b2a00); animation: shade 3s ease-in-out infinite; }
+  .ring { position: absolute; inset: 8px; border-radius: 50%; border: 2px dashed #14503a40; }
+  .fly { position: absolute; inset: 8px; animation: spin 5.5s linear infinite; }
+  .fly svg { position: absolute; left: 50%; top: -17px; width: 34px; height: 34px; margin-left: -17px; background: #f5eddc; border-radius: 50%; }
+  .seal { position: absolute; right: -18px; bottom: 4px; width: 56px; height: 56px; box-sizing: border-box; border: 3px solid #b23a30; border-radius: 50%; background: #fffaf0ee; color: #b23a30; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; animation: seal 3s ease-in infinite; }
+  .seal::after { content: ""; position: absolute; inset: 3px; border: 1px dashed #b23a30; border-radius: 50%; }
+  .cloud { position: absolute; left: 0; width: 74px; height: 22px; border-radius: 22px; background: #fffaf0; animation: cloud 17s linear infinite; }
+  .cloud::before { content: ""; position: absolute; left: 17px; top: -14px; width: 34px; height: 34px; border-radius: 50%; background: inherit; }
+  .c1 { top: 15%; } .c2 { top: 25%; animation-duration: 24s; animation-delay: -14s; } .c3 { bottom: 185px; animation-duration: 20s; animation-delay: -8s; }
+  .say i { display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: currentColor; animation: dot 1.2s ease-in-out infinite; }
+  .say i:nth-child(2) { animation-delay: .18s; } .say i:nth-child(3) { animation-delay: .36s; }
+  .road { animation: road 1s linear infinite; }
+  .pin { transform-box: fill-box; transform-origin: 50% 100%; animation: pin 1.5s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(5px) rotate(-1.5deg); } 50% { transform: translateY(-7px) rotate(1.5deg); } }
+  @keyframes shade { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.8); opacity: .55; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes seal { 0%, 30% { opacity: 0; transform: rotate(-14deg) scale(2.1); } 40% { opacity: 1; transform: rotate(-14deg) scale(.9); } 45%, 88% { opacity: 1; transform: rotate(-14deg) scale(1); } 100% { opacity: 0; transform: rotate(-14deg) scale(1); } }
+  @keyframes cloud { from { transform: translateX(-90px); } to { transform: translateX(calc(100vw + 20px)); } }
+  @keyframes dot { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translateY(-5px); opacity: 1; } }
+  @keyframes road { to { stroke-dashoffset: -8; } }
+  @keyframes pin { 0%, 100% { transform: none; } 50% { transform: translateY(-6px); } }
+  @media (min-width: 600px) { .wait { box-sizing: border-box; padding-bottom: 26vh; } .land { height: min(31.6vw, 40vh); } .c3 { display: none; } }
+  @media (max-height: 560px) { .c1, .c2, .c3 { display: none; } .land { height: 90px; } }
+  .stop * , .stop *::before { animation: none !important; }
+</style>
+<script>
+  /* 카카오톡 안 브라우저는 감싼 구글 화면을 막음 → 휴대폰 기본 브라우저로 넘겨서 엶 */
+  (function () {
+    if (!/KAKAOTALK/i.test(navigator.userAgent)) return;
+    var ext = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    location.href = ext;
+    document.addEventListener('DOMContentLoaded', function () {
+      var f = document.querySelectorAll('iframe');
+      for (var i = 0; i < f.length; i++) f[i].parentNode.removeChild(f[i]);
+      var w = document.querySelector('.wait');
+      if (!w) return;
+      w.style.cssText = 'flex-direction:column;text-align:center;line-height:1.7;padding:0 24px';
+      w.innerHTML = '<div>휴대폰 기본 브라우저에서<br>열고 있어요.</div>'
+        + '<a href="' + ext + '" style="margin-top:18px;padding:12px 22px;border-radius:12px;'
+        + 'background:#1d222b;color:#fff;text-decoration:none;font-size:15px">안 열리면 여기를 눌러 주세요</a>';
+    });
+  })();
+</script>
+</head>
+<body>
+<div class="wait"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><svg class="land" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 130" preserveAspectRatio="xMidYMax slice"><path d="M0 130V74l60-34 44 26 70-50 62 46 40-24 58 36 38-30 40 26v60z" fill="#b8cbb4"/><path d="m174 16 26 19-20 6-10 14-22-16z" fill="#dfe8d5"/><path d="M0 130V92l70-22 80 26 90-34 82 32 90-26v62z" fill="#5f8f73"/><path d="M0 130v-22q110-26 210-4t202-8v34z" fill="#1b4a38"/><g fill="#1b4a38"><path d="m22 74 13 36H9zM46 84l11 28H35zM366 70l14 38h-28zM392 82l11 28h-22zM300 88l9 22h-18z"/></g><path d="M92 112q60-36 112-14t106-18" class="road" fill="none" stroke="#fdf6e4" stroke-width="2.500" stroke-dasharray="1 7" stroke-linecap="round"/><g class="pin"><path d="M310 80c-9-11-9-20 0-20s9 9 0 20z" fill="#c2473a"/><circle cx="310" cy="67" r="3" fill="#fff"/></g><path d="M80 62h6v56h-6z" fill="#7a5228"/><path d="M62 66h42l9 8-9 8H62zM104 87H62l-9 8 9 8h42z" fill="#a87339"/><g fill="#fff6df" font-family="Noto Sans KR,Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-size="11" font-weight="700" text-anchor="middle"><text x="84" y="78">성장</text><text x="82" y="99">도전</text></g></svg>
+<div class="show" aria-hidden="true"><span class="ring"></span><span class="shade"></span><div class="book"><img src="../img/pp-book.jpg" alt="" width="120" height="137" style="clip-path:polygon(2.5% 11%,88% 4.5%,90% 6.5%,94.5% 95%,4.5% 98%)"><span class="seal">용무</span></div><div class="fly"><svg viewBox="0 0 24 24"><path fill="#14503a" transform="rotate(90 12 12)" d="M10.500 3.500a1.500 1.500 0 0 1 3 0V9l8 5v2l-8-2.500V19l2 1.500V22L12 21l-3.500 1v-1.500l2-1.500v-5.500L2.500 16v-2l8-5z"/></svg></div></div>
+<div class="say">여권을 가져오고 있어요<i></i><i></i><i></i></div></div>
+<iframe id="app" title="용무태권도 성장여권" allow="clipboard-write; clipboard-read; fullscreen; screen-wake-lock; autoplay; camera" allowfullscreen></iframe>
+<script>
+  /* 구글 Apps Script 프로그램을 감싸서 위쪽 안내 띠가 안 보이게 함. 주소 뒤 ?값은 그대로 넘김 */
+  var base = 'https://script.google.com/macros/s/AKfycbygF7gxt37NiSgcQm2SuDQQiyAa1Gf5FwMUsA9ixaaissZPbUAgPCYi8yYMyKF9kWM/exec', extra = '', q = location.search.replace(/^\?/, '');
+  var parts = [extra, q].filter(function (s) { return s; }).join('&');
+  /* 안쪽 화면을 열 때마다 새로 만듦: 뒤로 가기를 거듭하면 브라우저가 예전 빈 화면으로 되돌려 "여는 중…"에 멈추던 것 고침 (2026-12-24) */
+  var old = document.getElementById('app'), app = old.cloneNode(false);
+  app.name = 'a' + Date.now() + Math.random().toString(36).slice(2);
+  old.parentNode.replaceChild(app, old);
+  /* 여권이 열린 뒤에는 뒤에 가려진 움직임을 멈춰 배터리를 아낌 */
+  app.addEventListener('load', function () { setTimeout(function () { document.querySelector('.wait').classList.add('stop'); }, 15000); });
+  app.src = base + (parts ? '?' + parts : '') + location.hash;
+</script>
+</body>
+</html>
